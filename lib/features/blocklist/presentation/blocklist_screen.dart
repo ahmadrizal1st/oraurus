@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../data/blocklist_provider.dart';
@@ -231,35 +231,35 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                 name: 'Instagram',
                 domain: 'com.instagram.android',
                 isApp: true,
-                icon: LucideIcons.instagram,
+                icon: LucideIcons.camera,
                 color: const Color(0xFFE4405F),
               ),
               (
                 name: 'YouTube',
                 domain: 'com.google.android.youtube',
                 isApp: true,
-                icon: LucideIcons.youtube,
+                icon: LucideIcons.video,
                 color: const Color(0xFFFF0000),
               ),
               (
                 name: 'TikTok',
                 domain: 'com.zhiliaoapp.musically',
                 isApp: true,
-                icon: LucideIcons.video,
+                icon: LucideIcons.film,
                 color: const Color(0xFF000000),
               ),
               (
                 name: 'X / Twitter',
                 domain: 'twitter.com',
                 isApp: false,
-                icon: LucideIcons.twitter,
+                icon: LucideIcons.atSign,
                 color: const Color(0xFF1DA1F2),
               ),
               (
                 name: 'Facebook',
                 domain: 'com.facebook.katana',
                 isApp: true,
-                icon: LucideIcons.facebook,
+                icon: LucideIcons.share2,
                 color: const Color(0xFF1877F2),
               ),
               (
