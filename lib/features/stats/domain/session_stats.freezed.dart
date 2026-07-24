@@ -1,0 +1,804 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'session_stats.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
+);
+
+AchievementBadge _$AchievementBadgeFromJson(Map<String, dynamic> json) {
+  return _AchievementBadge.fromJson(json);
+}
+
+/// @nodoc
+mixin _$AchievementBadge {
+  String get id => throw _privateConstructorUsedError;
+  String get title => throw _privateConstructorUsedError;
+  String get description => throw _privateConstructorUsedError;
+  String get iconAsset => throw _privateConstructorUsedError;
+  bool get isUnlocked => throw _privateConstructorUsedError;
+  DateTime? get unlockedAt => throw _privateConstructorUsedError;
+
+  /// Serializes this AchievementBadge to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of AchievementBadge
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $AchievementBadgeCopyWith<AchievementBadge> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $AchievementBadgeCopyWith<$Res> {
+  factory $AchievementBadgeCopyWith(
+    AchievementBadge value,
+    $Res Function(AchievementBadge) then,
+  ) = _$AchievementBadgeCopyWithImpl<$Res, AchievementBadge>;
+  @useResult
+  $Res call({
+    String id,
+    String title,
+    String description,
+    String iconAsset,
+    bool isUnlocked,
+    DateTime? unlockedAt,
+  });
+}
+
+/// @nodoc
+class _$AchievementBadgeCopyWithImpl<$Res, $Val extends AchievementBadge>
+    implements $AchievementBadgeCopyWith<$Res> {
+  _$AchievementBadgeCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of AchievementBadge
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? title = null,
+    Object? description = null,
+    Object? iconAsset = null,
+    Object? isUnlocked = null,
+    Object? unlockedAt = freezed,
+  }) {
+    return _then(
+      _value.copyWith(
+            id: null == id
+                ? _value.id
+                : id // ignore: cast_nullable_to_non_nullable
+                      as String,
+            title: null == title
+                ? _value.title
+                : title // ignore: cast_nullable_to_non_nullable
+                      as String,
+            description: null == description
+                ? _value.description
+                : description // ignore: cast_nullable_to_non_nullable
+                      as String,
+            iconAsset: null == iconAsset
+                ? _value.iconAsset
+                : iconAsset // ignore: cast_nullable_to_non_nullable
+                      as String,
+            isUnlocked: null == isUnlocked
+                ? _value.isUnlocked
+                : isUnlocked // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            unlockedAt: freezed == unlockedAt
+                ? _value.unlockedAt
+                : unlockedAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$AchievementBadgeImplCopyWith<$Res>
+    implements $AchievementBadgeCopyWith<$Res> {
+  factory _$$AchievementBadgeImplCopyWith(
+    _$AchievementBadgeImpl value,
+    $Res Function(_$AchievementBadgeImpl) then,
+  ) = __$$AchievementBadgeImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    String id,
+    String title,
+    String description,
+    String iconAsset,
+    bool isUnlocked,
+    DateTime? unlockedAt,
+  });
+}
+
+/// @nodoc
+class __$$AchievementBadgeImplCopyWithImpl<$Res>
+    extends _$AchievementBadgeCopyWithImpl<$Res, _$AchievementBadgeImpl>
+    implements _$$AchievementBadgeImplCopyWith<$Res> {
+  __$$AchievementBadgeImplCopyWithImpl(
+    _$AchievementBadgeImpl _value,
+    $Res Function(_$AchievementBadgeImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of AchievementBadge
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? title = null,
+    Object? description = null,
+    Object? iconAsset = null,
+    Object? isUnlocked = null,
+    Object? unlockedAt = freezed,
+  }) {
+    return _then(
+      _$AchievementBadgeImpl(
+        id: null == id
+            ? _value.id
+            : id // ignore: cast_nullable_to_non_nullable
+                  as String,
+        title: null == title
+            ? _value.title
+            : title // ignore: cast_nullable_to_non_nullable
+                  as String,
+        description: null == description
+            ? _value.description
+            : description // ignore: cast_nullable_to_non_nullable
+                  as String,
+        iconAsset: null == iconAsset
+            ? _value.iconAsset
+            : iconAsset // ignore: cast_nullable_to_non_nullable
+                  as String,
+        isUnlocked: null == isUnlocked
+            ? _value.isUnlocked
+            : isUnlocked // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        unlockedAt: freezed == unlockedAt
+            ? _value.unlockedAt
+            : unlockedAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$AchievementBadgeImpl implements _AchievementBadge {
+  const _$AchievementBadgeImpl({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.iconAsset,
+    this.isUnlocked = true,
+    this.unlockedAt,
+  });
+
+  factory _$AchievementBadgeImpl.fromJson(Map<String, dynamic> json) =>
+      _$$AchievementBadgeImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  final String title;
+  @override
+  final String description;
+  @override
+  final String iconAsset;
+  @override
+  @JsonKey()
+  final bool isUnlocked;
+  @override
+  final DateTime? unlockedAt;
+
+  @override
+  String toString() {
+    return 'AchievementBadge(id: $id, title: $title, description: $description, iconAsset: $iconAsset, isUnlocked: $isUnlocked, unlockedAt: $unlockedAt)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$AchievementBadgeImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.title, title) || other.title == title) &&
+            (identical(other.description, description) ||
+                other.description == description) &&
+            (identical(other.iconAsset, iconAsset) ||
+                other.iconAsset == iconAsset) &&
+            (identical(other.isUnlocked, isUnlocked) ||
+                other.isUnlocked == isUnlocked) &&
+            (identical(other.unlockedAt, unlockedAt) ||
+                other.unlockedAt == unlockedAt));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    title,
+    description,
+    iconAsset,
+    isUnlocked,
+    unlockedAt,
+  );
+
+  /// Create a copy of AchievementBadge
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$AchievementBadgeImplCopyWith<_$AchievementBadgeImpl> get copyWith =>
+      __$$AchievementBadgeImplCopyWithImpl<_$AchievementBadgeImpl>(
+        this,
+        _$identity,
+      );
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$AchievementBadgeImplToJson(this);
+  }
+}
+
+abstract class _AchievementBadge implements AchievementBadge {
+  const factory _AchievementBadge({
+    required final String id,
+    required final String title,
+    required final String description,
+    required final String iconAsset,
+    final bool isUnlocked,
+    final DateTime? unlockedAt,
+  }) = _$AchievementBadgeImpl;
+
+  factory _AchievementBadge.fromJson(Map<String, dynamic> json) =
+      _$AchievementBadgeImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  String get title;
+  @override
+  String get description;
+  @override
+  String get iconAsset;
+  @override
+  bool get isUnlocked;
+  @override
+  DateTime? get unlockedAt;
+
+  /// Create a copy of AchievementBadge
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$AchievementBadgeImplCopyWith<_$AchievementBadgeImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+DailyFocusStat _$DailyFocusStatFromJson(Map<String, dynamic> json) {
+  return _DailyFocusStat.fromJson(json);
+}
+
+/// @nodoc
+mixin _$DailyFocusStat {
+  String get dayName => throw _privateConstructorUsedError; // Mon, Tue, etc.
+  int get focusMinutes => throw _privateConstructorUsedError;
+  bool get isToday => throw _privateConstructorUsedError;
+  bool get hasCompletedSession => throw _privateConstructorUsedError;
+
+  /// Serializes this DailyFocusStat to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of DailyFocusStat
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $DailyFocusStatCopyWith<DailyFocusStat> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $DailyFocusStatCopyWith<$Res> {
+  factory $DailyFocusStatCopyWith(
+    DailyFocusStat value,
+    $Res Function(DailyFocusStat) then,
+  ) = _$DailyFocusStatCopyWithImpl<$Res, DailyFocusStat>;
+  @useResult
+  $Res call({
+    String dayName,
+    int focusMinutes,
+    bool isToday,
+    bool hasCompletedSession,
+  });
+}
+
+/// @nodoc
+class _$DailyFocusStatCopyWithImpl<$Res, $Val extends DailyFocusStat>
+    implements $DailyFocusStatCopyWith<$Res> {
+  _$DailyFocusStatCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of DailyFocusStat
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? dayName = null,
+    Object? focusMinutes = null,
+    Object? isToday = null,
+    Object? hasCompletedSession = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            dayName: null == dayName
+                ? _value.dayName
+                : dayName // ignore: cast_nullable_to_non_nullable
+                      as String,
+            focusMinutes: null == focusMinutes
+                ? _value.focusMinutes
+                : focusMinutes // ignore: cast_nullable_to_non_nullable
+                      as int,
+            isToday: null == isToday
+                ? _value.isToday
+                : isToday // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            hasCompletedSession: null == hasCompletedSession
+                ? _value.hasCompletedSession
+                : hasCompletedSession // ignore: cast_nullable_to_non_nullable
+                      as bool,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$DailyFocusStatImplCopyWith<$Res>
+    implements $DailyFocusStatCopyWith<$Res> {
+  factory _$$DailyFocusStatImplCopyWith(
+    _$DailyFocusStatImpl value,
+    $Res Function(_$DailyFocusStatImpl) then,
+  ) = __$$DailyFocusStatImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    String dayName,
+    int focusMinutes,
+    bool isToday,
+    bool hasCompletedSession,
+  });
+}
+
+/// @nodoc
+class __$$DailyFocusStatImplCopyWithImpl<$Res>
+    extends _$DailyFocusStatCopyWithImpl<$Res, _$DailyFocusStatImpl>
+    implements _$$DailyFocusStatImplCopyWith<$Res> {
+  __$$DailyFocusStatImplCopyWithImpl(
+    _$DailyFocusStatImpl _value,
+    $Res Function(_$DailyFocusStatImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of DailyFocusStat
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? dayName = null,
+    Object? focusMinutes = null,
+    Object? isToday = null,
+    Object? hasCompletedSession = null,
+  }) {
+    return _then(
+      _$DailyFocusStatImpl(
+        dayName: null == dayName
+            ? _value.dayName
+            : dayName // ignore: cast_nullable_to_non_nullable
+                  as String,
+        focusMinutes: null == focusMinutes
+            ? _value.focusMinutes
+            : focusMinutes // ignore: cast_nullable_to_non_nullable
+                  as int,
+        isToday: null == isToday
+            ? _value.isToday
+            : isToday // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        hasCompletedSession: null == hasCompletedSession
+            ? _value.hasCompletedSession
+            : hasCompletedSession // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$DailyFocusStatImpl implements _DailyFocusStat {
+  const _$DailyFocusStatImpl({
+    required this.dayName,
+    required this.focusMinutes,
+    this.isToday = false,
+    this.hasCompletedSession = true,
+  });
+
+  factory _$DailyFocusStatImpl.fromJson(Map<String, dynamic> json) =>
+      _$$DailyFocusStatImplFromJson(json);
+
+  @override
+  final String dayName;
+  // Mon, Tue, etc.
+  @override
+  final int focusMinutes;
+  @override
+  @JsonKey()
+  final bool isToday;
+  @override
+  @JsonKey()
+  final bool hasCompletedSession;
+
+  @override
+  String toString() {
+    return 'DailyFocusStat(dayName: $dayName, focusMinutes: $focusMinutes, isToday: $isToday, hasCompletedSession: $hasCompletedSession)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$DailyFocusStatImpl &&
+            (identical(other.dayName, dayName) || other.dayName == dayName) &&
+            (identical(other.focusMinutes, focusMinutes) ||
+                other.focusMinutes == focusMinutes) &&
+            (identical(other.isToday, isToday) || other.isToday == isToday) &&
+            (identical(other.hasCompletedSession, hasCompletedSession) ||
+                other.hasCompletedSession == hasCompletedSession));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    dayName,
+    focusMinutes,
+    isToday,
+    hasCompletedSession,
+  );
+
+  /// Create a copy of DailyFocusStat
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$DailyFocusStatImplCopyWith<_$DailyFocusStatImpl> get copyWith =>
+      __$$DailyFocusStatImplCopyWithImpl<_$DailyFocusStatImpl>(
+        this,
+        _$identity,
+      );
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$DailyFocusStatImplToJson(this);
+  }
+}
+
+abstract class _DailyFocusStat implements DailyFocusStat {
+  const factory _DailyFocusStat({
+    required final String dayName,
+    required final int focusMinutes,
+    final bool isToday,
+    final bool hasCompletedSession,
+  }) = _$DailyFocusStatImpl;
+
+  factory _DailyFocusStat.fromJson(Map<String, dynamic> json) =
+      _$DailyFocusStatImpl.fromJson;
+
+  @override
+  String get dayName; // Mon, Tue, etc.
+  @override
+  int get focusMinutes;
+  @override
+  bool get isToday;
+  @override
+  bool get hasCompletedSession;
+
+  /// Create a copy of DailyFocusStat
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$DailyFocusStatImplCopyWith<_$DailyFocusStatImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+SessionStats _$SessionStatsFromJson(Map<String, dynamic> json) {
+  return _SessionStats.fromJson(json);
+}
+
+/// @nodoc
+mixin _$SessionStats {
+  int get weeklyTotalMinutes => throw _privateConstructorUsedError;
+  List<DailyFocusStat> get weeklyBreakdown =>
+      throw _privateConstructorUsedError;
+  List<AchievementBadge> get badges => throw _privateConstructorUsedError;
+  int get streakDays => throw _privateConstructorUsedError;
+  int get longestStreakDays => throw _privateConstructorUsedError;
+
+  /// Serializes this SessionStats to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of SessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $SessionStatsCopyWith<SessionStats> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $SessionStatsCopyWith<$Res> {
+  factory $SessionStatsCopyWith(
+    SessionStats value,
+    $Res Function(SessionStats) then,
+  ) = _$SessionStatsCopyWithImpl<$Res, SessionStats>;
+  @useResult
+  $Res call({
+    int weeklyTotalMinutes,
+    List<DailyFocusStat> weeklyBreakdown,
+    List<AchievementBadge> badges,
+    int streakDays,
+    int longestStreakDays,
+  });
+}
+
+/// @nodoc
+class _$SessionStatsCopyWithImpl<$Res, $Val extends SessionStats>
+    implements $SessionStatsCopyWith<$Res> {
+  _$SessionStatsCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of SessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? weeklyTotalMinutes = null,
+    Object? weeklyBreakdown = null,
+    Object? badges = null,
+    Object? streakDays = null,
+    Object? longestStreakDays = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            weeklyTotalMinutes: null == weeklyTotalMinutes
+                ? _value.weeklyTotalMinutes
+                : weeklyTotalMinutes // ignore: cast_nullable_to_non_nullable
+                      as int,
+            weeklyBreakdown: null == weeklyBreakdown
+                ? _value.weeklyBreakdown
+                : weeklyBreakdown // ignore: cast_nullable_to_non_nullable
+                      as List<DailyFocusStat>,
+            badges: null == badges
+                ? _value.badges
+                : badges // ignore: cast_nullable_to_non_nullable
+                      as List<AchievementBadge>,
+            streakDays: null == streakDays
+                ? _value.streakDays
+                : streakDays // ignore: cast_nullable_to_non_nullable
+                      as int,
+            longestStreakDays: null == longestStreakDays
+                ? _value.longestStreakDays
+                : longestStreakDays // ignore: cast_nullable_to_non_nullable
+                      as int,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$SessionStatsImplCopyWith<$Res>
+    implements $SessionStatsCopyWith<$Res> {
+  factory _$$SessionStatsImplCopyWith(
+    _$SessionStatsImpl value,
+    $Res Function(_$SessionStatsImpl) then,
+  ) = __$$SessionStatsImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    int weeklyTotalMinutes,
+    List<DailyFocusStat> weeklyBreakdown,
+    List<AchievementBadge> badges,
+    int streakDays,
+    int longestStreakDays,
+  });
+}
+
+/// @nodoc
+class __$$SessionStatsImplCopyWithImpl<$Res>
+    extends _$SessionStatsCopyWithImpl<$Res, _$SessionStatsImpl>
+    implements _$$SessionStatsImplCopyWith<$Res> {
+  __$$SessionStatsImplCopyWithImpl(
+    _$SessionStatsImpl _value,
+    $Res Function(_$SessionStatsImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of SessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? weeklyTotalMinutes = null,
+    Object? weeklyBreakdown = null,
+    Object? badges = null,
+    Object? streakDays = null,
+    Object? longestStreakDays = null,
+  }) {
+    return _then(
+      _$SessionStatsImpl(
+        weeklyTotalMinutes: null == weeklyTotalMinutes
+            ? _value.weeklyTotalMinutes
+            : weeklyTotalMinutes // ignore: cast_nullable_to_non_nullable
+                  as int,
+        weeklyBreakdown: null == weeklyBreakdown
+            ? _value._weeklyBreakdown
+            : weeklyBreakdown // ignore: cast_nullable_to_non_nullable
+                  as List<DailyFocusStat>,
+        badges: null == badges
+            ? _value._badges
+            : badges // ignore: cast_nullable_to_non_nullable
+                  as List<AchievementBadge>,
+        streakDays: null == streakDays
+            ? _value.streakDays
+            : streakDays // ignore: cast_nullable_to_non_nullable
+                  as int,
+        longestStreakDays: null == longestStreakDays
+            ? _value.longestStreakDays
+            : longestStreakDays // ignore: cast_nullable_to_non_nullable
+                  as int,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$SessionStatsImpl implements _SessionStats {
+  const _$SessionStatsImpl({
+    required this.weeklyTotalMinutes,
+    required final List<DailyFocusStat> weeklyBreakdown,
+    required final List<AchievementBadge> badges,
+    this.streakDays = 12,
+    this.longestStreakDays = 18,
+  }) : _weeklyBreakdown = weeklyBreakdown,
+       _badges = badges;
+
+  factory _$SessionStatsImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SessionStatsImplFromJson(json);
+
+  @override
+  final int weeklyTotalMinutes;
+  final List<DailyFocusStat> _weeklyBreakdown;
+  @override
+  List<DailyFocusStat> get weeklyBreakdown {
+    if (_weeklyBreakdown is EqualUnmodifiableListView) return _weeklyBreakdown;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_weeklyBreakdown);
+  }
+
+  final List<AchievementBadge> _badges;
+  @override
+  List<AchievementBadge> get badges {
+    if (_badges is EqualUnmodifiableListView) return _badges;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_badges);
+  }
+
+  @override
+  @JsonKey()
+  final int streakDays;
+  @override
+  @JsonKey()
+  final int longestStreakDays;
+
+  @override
+  String toString() {
+    return 'SessionStats(weeklyTotalMinutes: $weeklyTotalMinutes, weeklyBreakdown: $weeklyBreakdown, badges: $badges, streakDays: $streakDays, longestStreakDays: $longestStreakDays)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$SessionStatsImpl &&
+            (identical(other.weeklyTotalMinutes, weeklyTotalMinutes) ||
+                other.weeklyTotalMinutes == weeklyTotalMinutes) &&
+            const DeepCollectionEquality().equals(
+              other._weeklyBreakdown,
+              _weeklyBreakdown,
+            ) &&
+            const DeepCollectionEquality().equals(other._badges, _badges) &&
+            (identical(other.streakDays, streakDays) ||
+                other.streakDays == streakDays) &&
+            (identical(other.longestStreakDays, longestStreakDays) ||
+                other.longestStreakDays == longestStreakDays));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    weeklyTotalMinutes,
+    const DeepCollectionEquality().hash(_weeklyBreakdown),
+    const DeepCollectionEquality().hash(_badges),
+    streakDays,
+    longestStreakDays,
+  );
+
+  /// Create a copy of SessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$SessionStatsImplCopyWith<_$SessionStatsImpl> get copyWith =>
+      __$$SessionStatsImplCopyWithImpl<_$SessionStatsImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$SessionStatsImplToJson(this);
+  }
+}
+
+abstract class _SessionStats implements SessionStats {
+  const factory _SessionStats({
+    required final int weeklyTotalMinutes,
+    required final List<DailyFocusStat> weeklyBreakdown,
+    required final List<AchievementBadge> badges,
+    final int streakDays,
+    final int longestStreakDays,
+  }) = _$SessionStatsImpl;
+
+  factory _SessionStats.fromJson(Map<String, dynamic> json) =
+      _$SessionStatsImpl.fromJson;
+
+  @override
+  int get weeklyTotalMinutes;
+  @override
+  List<DailyFocusStat> get weeklyBreakdown;
+  @override
+  List<AchievementBadge> get badges;
+  @override
+  int get streakDays;
+  @override
+  int get longestStreakDays;
+
+  /// Create a copy of SessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$SessionStatsImplCopyWith<_$SessionStatsImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

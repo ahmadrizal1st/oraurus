@@ -1,0 +1,662 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/oraurus_mascot.dart';
+import '../../../core/widgets/pin_dialog.dart';
+import '../data/user_profile_provider.dart';
+
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
+  DinoStage _getDinoStage(int level) {
+    if (level >= 20) return DinoStage.alphaRex;
+    if (level >= 12) return DinoStage.teenRex;
+    if (level >= 7) return DinoStage.babyRex;
+    if (level >= 2) return DinoStage.hatchling;
+    return DinoStage.egg;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(userProfileProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrowLeft, size: 24),
+          onPressed: () {
+            context.go('/');
+          },
+        ),
+        title: Image.asset('assets/logo.png', height: 40),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(LucideIcons.settings, size: 24),
+            onPressed: () => _showSettingsModal(context),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 10,
+          bottom: 90,
+        ),
+        child: Column(
+          children: [
+            // Circular Dino Avatar Container
+            Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFF7F2E6),
+                border: Border.all(color: Colors.white, width: 4),
+                boxShadow: [
+                  BoxShadow(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.08),
+                    blurRadius: 15,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/illustrations/profile.png',
+                  width: 140,
+                  height: 140,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Center(
+                    child: OraurusMascot(
+                      stage: _getDinoStage(profile.currentLevel),
+                      size: 110,
+                      isSleeping: true,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Profile Name & Level Badge
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  profile.name,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.warmAmber,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Lv. ${profile.currentLevel}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        LucideIcons.award,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 4),
+            Text(
+              profile.stageName,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${profile.currentXp} Fosil XP',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: AppColors.warmAmber,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            // XP Mini Bar
+            SizedBox(
+              width: 220,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: profile.currentXp > 3000
+                      ? 1.0
+                      : profile.currentXp / 3000,
+                  minHeight: 8,
+                  backgroundColor: const Color(0xFFEFEBE0),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.warmAmber,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // 3 Stat Summary Cards
+            Row(
+              children: [
+                Expanded(
+                  child: _buildSummaryCard(
+                    context: context,
+                    icon: LucideIcons.clock,
+                    title: 'Total Focus',
+                    value:
+                        '${profile.totalFocusMinutes ~/ 60}h ${profile.totalFocusMinutes % 60}m',
+                    subtitle: 'All time',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _buildSummaryCard(
+                    context: context,
+                    icon: LucideIcons.flame,
+                    title: 'Current Streak',
+                    value: '${profile.currentStreak} days',
+                    subtitle: 'Keep it up!',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _buildSummaryCard(
+                    context: context,
+                    icon: LucideIcons.zap,
+                    title: 'Fosil XP',
+                    value: '${profile.currentXp}',
+                    subtitle: 'Total',
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // Settings & Navigation List Card
+            Card(
+              child: Column(
+                children: [
+                  _buildMenuItem(
+                    icon: LucideIcons.shield,
+                    title: 'Edit Block List',
+                    subtitle: 'Manage your blocked apps & sites',
+                    onTap: () => context.push('/blocklist'),
+                  ),
+                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  _buildMenuItem(
+                    icon: LucideIcons.bell,
+                    title: 'Notification Preferences',
+                    subtitle: profile.notificationBlockingEnabled
+                        ? 'Notification blocking active'
+                        : 'Notifications unblocked',
+                    onTap: () => _showNotificationModal(context, ref),
+                  ),
+                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  _buildMenuItem(
+                    icon: LucideIcons.arrowUpRight,
+                    title: 'Export / Import Data',
+                    subtitle: 'Backup or restore your data (offline)',
+                    onTap: () => _showExportImportModal(context, ref),
+                  ),
+                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  _buildMenuItem(
+                    icon: LucideIcons.lock,
+                    title: 'Strict Mode Security PIN',
+                    subtitle:
+                        'PIN: ${profile.pin.replaceAll(RegExp(r'.'), '*')}',
+                    onTap: () => _showChangePinModal(context, ref, profile.pin),
+                  ),
+                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  _buildMenuItem(
+                    icon: LucideIcons.helpCircle,
+                    title: 'Help / Support',
+                    subtitle: 'Get help and contact support',
+                    onTap: () => _showHelpModal(context),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Export Data Button (Offline)
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: ElevatedButton.icon(
+                onPressed: () => _showExportImportModal(context, ref),
+                icon: const Icon(
+                  LucideIcons.download,
+                  color: Colors.white,
+                  size: 22,
+                ),
+                label: const Text(
+                  'Export Data (Offline)',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.forestGreen,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Icon(LucideIcons.lock, color: AppColors.textMuted, size: 14),
+                SizedBox(width: 4),
+                Text(
+                  '100% offline. Your data stays on your device.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryCard({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required String value,
+    required String subtitle,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFEFEBE0), width: 1.5),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.sageGreen,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.forestGreen, size: 20),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.bold,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuItem({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      onTap: onTap,
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.sageGreen,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: AppColors.forestGreen, size: 22),
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+      ),
+      trailing: const Icon(
+        LucideIcons.chevronRight,
+        color: AppColors.textMuted,
+      ),
+    );
+  }
+
+  void _showSettingsModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, child) {
+            final profile = ref.watch(userProfileProvider);
+
+            return Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    LucideIcons.settings,
+                    color: AppColors.warmAmber,
+                    size: 36,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Application Settings',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    secondary: Icon(
+                      profile.isDarkMode ? LucideIcons.moon : LucideIcons.sun,
+                    ),
+                    title: const Text('Theme Mode'),
+                    subtitle: Text(
+                      profile.isDarkMode
+                          ? 'Dark (Midnight Forest)'
+                          : 'Light (Dino Green)',
+                    ),
+                    activeThumbColor: AppColors.warmAmber,
+                    value: profile.isDarkMode,
+                    onChanged: (val) {
+                      ref
+                          .read(userProfileProvider.notifier)
+                          .toggleDarkMode(val);
+                    },
+                  ),
+                  SwitchListTile(
+                    secondary: Icon(
+                      profile.soundEnabled
+                          ? LucideIcons.volume2
+                          : LucideIcons.volumeX,
+                    ),
+                    title: const Text('Sound & Haptics'),
+                    subtitle: Text(
+                      profile.soundEnabled ? 'Enabled' : 'Disabled (Muted)',
+                    ),
+                    activeThumbColor: AppColors.warmAmber,
+                    value: profile.soundEnabled,
+                    onChanged: (val) {
+                      ref.read(userProfileProvider.notifier).toggleSound(val);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showHelpModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                LucideIcons.helpCircle,
+                color: AppColors.forestGreen,
+                size: 36,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Oraurus Help & Support',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                '• How to level up? Complete focus sessions without cheating.\n'
+                '• What is Ora Peduli Mode? Strict mode prevents exiting until timer ends.\n'
+                '• Need help? Contact support@oraurus.app',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textMuted,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showChangePinModal(
+    BuildContext context,
+    WidgetRef ref,
+    String currentPin,
+  ) async {
+    final String? newPin = await showDialog<String>(
+      context: context,
+      useRootNavigator: true,
+      builder: (context) => const SetPinDialog(),
+    );
+
+    if (newPin != null && newPin.length == 4) {
+      ref.read(userProfileProvider.notifier).updatePin(newPin);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Security PIN updated successfully!'),
+            backgroundColor: AppColors.forestGreen,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showNotificationModal(BuildContext context, WidgetRef ref) {
+    final profile = ref.read(userProfileProvider);
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    LucideIcons.bellRing,
+                    color: AppColors.forestGreen,
+                    size: 40,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Notification Preferences',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    title: const Text('Block App Notifications During Session'),
+                    subtitle: const Text(
+                      'Suppress alert popups when focus session is active',
+                    ),
+                    value: profile.notificationBlockingEnabled,
+                    activeTrackColor: AppColors.forestGreen,
+                    onChanged: (val) {
+                      ref
+                          .read(userProfileProvider.notifier)
+                          .toggleNotificationBlocking(val);
+                      setModalState(() {});
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showExportImportModal(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                LucideIcons.folderSync,
+                color: AppColors.forestGreen,
+                size: 40,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Offline Data Backup',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Export your block lists, focus stats, and dino XP to a local file, or restore from a previous backup.',
+                style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    final jsonStr = ref
+                        .read(userProfileProvider.notifier)
+                        .exportBackup();
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Exported Backup JSON (${jsonStr.length} bytes)',
+                        ),
+                        backgroundColor: AppColors.forestGreen,
+                      ),
+                    );
+                  },
+                  icon: const Icon(LucideIcons.download),
+                  label: const Text('Export JSON File'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Select backup JSON file to import...'),
+                      ),
+                    );
+                  },
+                  icon: const Icon(LucideIcons.upload),
+                  label: const Text('Import Backup File'),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
