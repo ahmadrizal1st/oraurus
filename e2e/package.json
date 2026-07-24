@@ -1,0 +1,12 @@
+{
+  "name": "oraurus-e2e-tests",
+  "version": "1.0.0",
+  "description": "Playwright End-to-End Test Suite for Oraurus Anti-Distraction App",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.42.1"
+  }
+}

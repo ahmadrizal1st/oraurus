@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import 'core/theme/app_theme.dart';
+import 'core/services/storage_service.dart';
+import 'features/home/presentation/home_screen.dart';
+import 'features/focus_session/presentation/focus_session_screen.dart';
+import 'features/stats/presentation/stats_screen.dart';
+import 'features/profile/presentation/profile_screen.dart';
+import 'features/blocklist/presentation/blocklist_screen.dart';
+import 'features/blocklist/data/blocklist_provider.dart';
+
+import 'features/profile/data/user_profile_provider.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final storageService = await StorageService.init();
+
+  runApp(
+    ProviderScope(
+      overrides: [storageServiceProvider.overrideWithValue(storageService)],
+      child: const OraurusApp(),
+    ),
+  );
+}
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final _shellNavigatorKey = GlobalKey<NavigatorState>();
+
+final router = GoRouter(
+  navigatorKey: _rootNavigatorKey,
+  initialLocation: '/',
+  routes: [
+    ShellRoute(
+      navigatorKey: _shellNavigatorKey,
+      builder: (context, state, child) {
+        return MainNavigationShell(child: child);
+      },
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+        GoRoute(
+          path: '/focus',
+          builder: (context, state) => const FocusSessionScreen(),
+        ),
+        GoRoute(
+          path: '/stats',
+          builder: (context, state) => const StatsScreen(),
+        ),
+        GoRoute(
+          path: '/profile',
+          builder: (context, state) => const ProfileScreen(),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: '/blocklist',
+      builder: (context, state) => const BlockListScreen(),
+    ),
+  ],
+);
+
+class OraurusApp extends ConsumerWidget {
+  const OraurusApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(userProfileProvider);
+
+    return MaterialApp.router(
+      title: 'Oraurus - Anti-Distraction Blocker',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.theme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: profile.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      routerConfig: router,
+    );
+  }
+}
+
+class MainNavigationShell extends StatelessWidget {
+  final Widget child;
+
+  const MainNavigationShell({super.key, required this.child});
+
+  int _calculateSelectedIndex(BuildContext context) {
+    final String location = GoRouterState.of(context).uri.path;
+    if (location.startsWith('/focus')) return 1;
+    if (location.startsWith('/stats')) return 2;
+    if (location.startsWith('/profile')) return 3;
+    return 0;
+  }
+
+  void _onItemTapped(int index, BuildContext context) {
+    switch (index) {
+      case 0:
+        context.go('/');
+        break;
+      case 1:
+        context.go('/focus');
+        break;
+      case 2:
+        context.go('/stats');
+        break;
+      case 3:
+        context.go('/profile');
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedIndex = _calculateSelectedIndex(context);
+    final isFocusPage = selectedIndex == 1;
+
+    return Scaffold(
+      extendBody: true,
+      backgroundColor: isFocusPage
+          ? AppColors.forestGreen
+          : Theme.of(context).scaffoldBackgroundColor,
+      body: child,
+      bottomNavigationBar: Container(
+        color: Colors.transparent,
+        child: SafeArea(
+          child: Container(
+            height: 70,
+            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: isFocusPage
+                  ? AppColors.forestGreenDark
+                  : Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(35),
+              boxShadow: [
+                BoxShadow(
+                  color: isFocusPage
+                      ? Colors.black.withValues(alpha: 0.25)
+                      : AppColors.forestGreen.withValues(alpha: 0.12),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+              border: Border.all(
+                color: isFocusPage
+                    ? Colors.white.withValues(alpha: 0.15)
+                    : const Color(0xFFF0ECE1),
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _NavItem(
+                  icon: LucideIcons.home,
+                  label: 'Home',
+                  isSelected: selectedIndex == 0,
+                  onTap: () => _onItemTapped(0, context),
+                ),
+                _NavItem(
+                  icon: LucideIcons.target,
+                  label: 'Focus',
+                  isSelected: selectedIndex == 1,
+                  onTap: () => _onItemTapped(1, context),
+                ),
+                _NavItem(
+                  icon: LucideIcons.barChart2,
+                  label: 'Stats',
+                  isSelected: selectedIndex == 2,
+                  onTap: () => _onItemTapped(2, context),
+                ),
+                _NavItem(
+                  icon: LucideIcons.user,
+                  label: 'Profile',
+                  isSelected: selectedIndex == 3,
+                  onTap: () => _onItemTapped(3, context),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+        padding: EdgeInsets.symmetric(
+          horizontal: isSelected ? 16 : 12,
+          vertical: 8,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.forestGreen : Colors.transparent,
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 22,
+              color: isSelected ? Colors.white : AppColors.textMuted,
+            ),
+            if (isSelected) ...[
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
