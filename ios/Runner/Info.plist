@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSFamilyControlsUsageDescription</key>
+	<string>Oraurus uses Screen Time to block distracting apps during your focus sessions and protect your concentration.</string>
 </dict>
 </plist>

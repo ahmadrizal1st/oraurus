@@ -31,6 +31,11 @@
 
   <title>Oraurus - Anti-Distraction Blocker</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    ::-webkit-scrollbar { display: none; }
+    * { scrollbar-width: none; -ms-overflow-style: none; }
+    html, body { overflow: hidden; margin: 0; padding: 0; height: 100%; width: 100%; }
+  </style>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
