@@ -27,6 +27,9 @@ mixin _$AchievementBadge {
   String get iconAsset => throw _privateConstructorUsedError;
   bool get isUnlocked => throw _privateConstructorUsedError;
   DateTime? get unlockedAt => throw _privateConstructorUsedError;
+  int get currentProgress => throw _privateConstructorUsedError;
+  int get targetProgress => throw _privateConstructorUsedError;
+  String get progressUnit => throw _privateConstructorUsedError;
 
   /// Serializes this AchievementBadge to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -52,6 +55,9 @@ abstract class $AchievementBadgeCopyWith<$Res> {
     String iconAsset,
     bool isUnlocked,
     DateTime? unlockedAt,
+    int currentProgress,
+    int targetProgress,
+    String progressUnit,
   });
 }
 
@@ -76,6 +82,9 @@ class _$AchievementBadgeCopyWithImpl<$Res, $Val extends AchievementBadge>
     Object? iconAsset = null,
     Object? isUnlocked = null,
     Object? unlockedAt = freezed,
+    Object? currentProgress = null,
+    Object? targetProgress = null,
+    Object? progressUnit = null,
   }) {
     return _then(
       _value.copyWith(
@@ -103,6 +112,18 @@ class _$AchievementBadgeCopyWithImpl<$Res, $Val extends AchievementBadge>
                 ? _value.unlockedAt
                 : unlockedAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
+            currentProgress: null == currentProgress
+                ? _value.currentProgress
+                : currentProgress // ignore: cast_nullable_to_non_nullable
+                      as int,
+            targetProgress: null == targetProgress
+                ? _value.targetProgress
+                : targetProgress // ignore: cast_nullable_to_non_nullable
+                      as int,
+            progressUnit: null == progressUnit
+                ? _value.progressUnit
+                : progressUnit // ignore: cast_nullable_to_non_nullable
+                      as String,
           )
           as $Val,
     );
@@ -125,6 +146,9 @@ abstract class _$$AchievementBadgeImplCopyWith<$Res>
     String iconAsset,
     bool isUnlocked,
     DateTime? unlockedAt,
+    int currentProgress,
+    int targetProgress,
+    String progressUnit,
   });
 }
 
@@ -148,6 +172,9 @@ class __$$AchievementBadgeImplCopyWithImpl<$Res>
     Object? iconAsset = null,
     Object? isUnlocked = null,
     Object? unlockedAt = freezed,
+    Object? currentProgress = null,
+    Object? targetProgress = null,
+    Object? progressUnit = null,
   }) {
     return _then(
       _$AchievementBadgeImpl(
@@ -175,6 +202,18 @@ class __$$AchievementBadgeImplCopyWithImpl<$Res>
             ? _value.unlockedAt
             : unlockedAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
+        currentProgress: null == currentProgress
+            ? _value.currentProgress
+            : currentProgress // ignore: cast_nullable_to_non_nullable
+                  as int,
+        targetProgress: null == targetProgress
+            ? _value.targetProgress
+            : targetProgress // ignore: cast_nullable_to_non_nullable
+                  as int,
+        progressUnit: null == progressUnit
+            ? _value.progressUnit
+            : progressUnit // ignore: cast_nullable_to_non_nullable
+                  as String,
       ),
     );
   }
@@ -188,8 +227,11 @@ class _$AchievementBadgeImpl implements _AchievementBadge {
     required this.title,
     required this.description,
     required this.iconAsset,
-    this.isUnlocked = true,
+    this.isUnlocked = false,
     this.unlockedAt,
+    this.currentProgress = 0,
+    this.targetProgress = 1,
+    this.progressUnit = '',
   });
 
   factory _$AchievementBadgeImpl.fromJson(Map<String, dynamic> json) =>
@@ -208,10 +250,19 @@ class _$AchievementBadgeImpl implements _AchievementBadge {
   final bool isUnlocked;
   @override
   final DateTime? unlockedAt;
+  @override
+  @JsonKey()
+  final int currentProgress;
+  @override
+  @JsonKey()
+  final int targetProgress;
+  @override
+  @JsonKey()
+  final String progressUnit;
 
   @override
   String toString() {
-    return 'AchievementBadge(id: $id, title: $title, description: $description, iconAsset: $iconAsset, isUnlocked: $isUnlocked, unlockedAt: $unlockedAt)';
+    return 'AchievementBadge(id: $id, title: $title, description: $description, iconAsset: $iconAsset, isUnlocked: $isUnlocked, unlockedAt: $unlockedAt, currentProgress: $currentProgress, targetProgress: $targetProgress, progressUnit: $progressUnit)';
   }
 
   @override
@@ -228,7 +279,13 @@ class _$AchievementBadgeImpl implements _AchievementBadge {
             (identical(other.isUnlocked, isUnlocked) ||
                 other.isUnlocked == isUnlocked) &&
             (identical(other.unlockedAt, unlockedAt) ||
-                other.unlockedAt == unlockedAt));
+                other.unlockedAt == unlockedAt) &&
+            (identical(other.currentProgress, currentProgress) ||
+                other.currentProgress == currentProgress) &&
+            (identical(other.targetProgress, targetProgress) ||
+                other.targetProgress == targetProgress) &&
+            (identical(other.progressUnit, progressUnit) ||
+                other.progressUnit == progressUnit));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -241,6 +298,9 @@ class _$AchievementBadgeImpl implements _AchievementBadge {
     iconAsset,
     isUnlocked,
     unlockedAt,
+    currentProgress,
+    targetProgress,
+    progressUnit,
   );
 
   /// Create a copy of AchievementBadge
@@ -268,6 +328,9 @@ abstract class _AchievementBadge implements AchievementBadge {
     required final String iconAsset,
     final bool isUnlocked,
     final DateTime? unlockedAt,
+    final int currentProgress,
+    final int targetProgress,
+    final String progressUnit,
   }) = _$AchievementBadgeImpl;
 
   factory _AchievementBadge.fromJson(Map<String, dynamic> json) =
@@ -285,6 +348,12 @@ abstract class _AchievementBadge implements AchievementBadge {
   bool get isUnlocked;
   @override
   DateTime? get unlockedAt;
+  @override
+  int get currentProgress;
+  @override
+  int get targetProgress;
+  @override
+  String get progressUnit;
 
   /// Create a copy of AchievementBadge
   /// with the given fields replaced by the non-null parameter values.
@@ -543,6 +612,11 @@ mixin _$SessionStats {
   List<AchievementBadge> get badges => throw _privateConstructorUsedError;
   int get streakDays => throw _privateConstructorUsedError;
   int get longestStreakDays => throw _privateConstructorUsedError;
+  int get consistencyBreaks => throw _privateConstructorUsedError;
+  int get pomodoroSessionsCompleted => throw _privateConstructorUsedError;
+  int get dailyGoalMinutes => throw _privateConstructorUsedError;
+  int get todayFocusMinutes => throw _privateConstructorUsedError;
+  bool get dailyGoalAchieved => throw _privateConstructorUsedError;
 
   /// Serializes this SessionStats to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -567,6 +641,11 @@ abstract class $SessionStatsCopyWith<$Res> {
     List<AchievementBadge> badges,
     int streakDays,
     int longestStreakDays,
+    int consistencyBreaks,
+    int pomodoroSessionsCompleted,
+    int dailyGoalMinutes,
+    int todayFocusMinutes,
+    bool dailyGoalAchieved,
   });
 }
 
@@ -590,6 +669,11 @@ class _$SessionStatsCopyWithImpl<$Res, $Val extends SessionStats>
     Object? badges = null,
     Object? streakDays = null,
     Object? longestStreakDays = null,
+    Object? consistencyBreaks = null,
+    Object? pomodoroSessionsCompleted = null,
+    Object? dailyGoalMinutes = null,
+    Object? todayFocusMinutes = null,
+    Object? dailyGoalAchieved = null,
   }) {
     return _then(
       _value.copyWith(
@@ -613,6 +697,26 @@ class _$SessionStatsCopyWithImpl<$Res, $Val extends SessionStats>
                 ? _value.longestStreakDays
                 : longestStreakDays // ignore: cast_nullable_to_non_nullable
                       as int,
+            consistencyBreaks: null == consistencyBreaks
+                ? _value.consistencyBreaks
+                : consistencyBreaks // ignore: cast_nullable_to_non_nullable
+                      as int,
+            pomodoroSessionsCompleted: null == pomodoroSessionsCompleted
+                ? _value.pomodoroSessionsCompleted
+                : pomodoroSessionsCompleted // ignore: cast_nullable_to_non_nullable
+                      as int,
+            dailyGoalMinutes: null == dailyGoalMinutes
+                ? _value.dailyGoalMinutes
+                : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
+                      as int,
+            todayFocusMinutes: null == todayFocusMinutes
+                ? _value.todayFocusMinutes
+                : todayFocusMinutes // ignore: cast_nullable_to_non_nullable
+                      as int,
+            dailyGoalAchieved: null == dailyGoalAchieved
+                ? _value.dailyGoalAchieved
+                : dailyGoalAchieved // ignore: cast_nullable_to_non_nullable
+                      as bool,
           )
           as $Val,
     );
@@ -634,6 +738,11 @@ abstract class _$$SessionStatsImplCopyWith<$Res>
     List<AchievementBadge> badges,
     int streakDays,
     int longestStreakDays,
+    int consistencyBreaks,
+    int pomodoroSessionsCompleted,
+    int dailyGoalMinutes,
+    int todayFocusMinutes,
+    bool dailyGoalAchieved,
   });
 }
 
@@ -656,6 +765,11 @@ class __$$SessionStatsImplCopyWithImpl<$Res>
     Object? badges = null,
     Object? streakDays = null,
     Object? longestStreakDays = null,
+    Object? consistencyBreaks = null,
+    Object? pomodoroSessionsCompleted = null,
+    Object? dailyGoalMinutes = null,
+    Object? todayFocusMinutes = null,
+    Object? dailyGoalAchieved = null,
   }) {
     return _then(
       _$SessionStatsImpl(
@@ -679,6 +793,26 @@ class __$$SessionStatsImplCopyWithImpl<$Res>
             ? _value.longestStreakDays
             : longestStreakDays // ignore: cast_nullable_to_non_nullable
                   as int,
+        consistencyBreaks: null == consistencyBreaks
+            ? _value.consistencyBreaks
+            : consistencyBreaks // ignore: cast_nullable_to_non_nullable
+                  as int,
+        pomodoroSessionsCompleted: null == pomodoroSessionsCompleted
+            ? _value.pomodoroSessionsCompleted
+            : pomodoroSessionsCompleted // ignore: cast_nullable_to_non_nullable
+                  as int,
+        dailyGoalMinutes: null == dailyGoalMinutes
+            ? _value.dailyGoalMinutes
+            : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
+                  as int,
+        todayFocusMinutes: null == todayFocusMinutes
+            ? _value.todayFocusMinutes
+            : todayFocusMinutes // ignore: cast_nullable_to_non_nullable
+                  as int,
+        dailyGoalAchieved: null == dailyGoalAchieved
+            ? _value.dailyGoalAchieved
+            : dailyGoalAchieved // ignore: cast_nullable_to_non_nullable
+                  as bool,
       ),
     );
   }
@@ -691,8 +825,13 @@ class _$SessionStatsImpl implements _SessionStats {
     required this.weeklyTotalMinutes,
     required final List<DailyFocusStat> weeklyBreakdown,
     required final List<AchievementBadge> badges,
-    this.streakDays = 12,
-    this.longestStreakDays = 18,
+    this.streakDays = 0,
+    this.longestStreakDays = 0,
+    this.consistencyBreaks = 0,
+    this.pomodoroSessionsCompleted = 0,
+    this.dailyGoalMinutes = 60,
+    this.todayFocusMinutes = 0,
+    this.dailyGoalAchieved = false,
   }) : _weeklyBreakdown = weeklyBreakdown,
        _badges = badges;
 
@@ -723,10 +862,25 @@ class _$SessionStatsImpl implements _SessionStats {
   @override
   @JsonKey()
   final int longestStreakDays;
+  @override
+  @JsonKey()
+  final int consistencyBreaks;
+  @override
+  @JsonKey()
+  final int pomodoroSessionsCompleted;
+  @override
+  @JsonKey()
+  final int dailyGoalMinutes;
+  @override
+  @JsonKey()
+  final int todayFocusMinutes;
+  @override
+  @JsonKey()
+  final bool dailyGoalAchieved;
 
   @override
   String toString() {
-    return 'SessionStats(weeklyTotalMinutes: $weeklyTotalMinutes, weeklyBreakdown: $weeklyBreakdown, badges: $badges, streakDays: $streakDays, longestStreakDays: $longestStreakDays)';
+    return 'SessionStats(weeklyTotalMinutes: $weeklyTotalMinutes, weeklyBreakdown: $weeklyBreakdown, badges: $badges, streakDays: $streakDays, longestStreakDays: $longestStreakDays, consistencyBreaks: $consistencyBreaks, pomodoroSessionsCompleted: $pomodoroSessionsCompleted, dailyGoalMinutes: $dailyGoalMinutes, todayFocusMinutes: $todayFocusMinutes, dailyGoalAchieved: $dailyGoalAchieved)';
   }
 
   @override
@@ -744,7 +898,20 @@ class _$SessionStatsImpl implements _SessionStats {
             (identical(other.streakDays, streakDays) ||
                 other.streakDays == streakDays) &&
             (identical(other.longestStreakDays, longestStreakDays) ||
-                other.longestStreakDays == longestStreakDays));
+                other.longestStreakDays == longestStreakDays) &&
+            (identical(other.consistencyBreaks, consistencyBreaks) ||
+                other.consistencyBreaks == consistencyBreaks) &&
+            (identical(
+                  other.pomodoroSessionsCompleted,
+                  pomodoroSessionsCompleted,
+                ) ||
+                other.pomodoroSessionsCompleted == pomodoroSessionsCompleted) &&
+            (identical(other.dailyGoalMinutes, dailyGoalMinutes) ||
+                other.dailyGoalMinutes == dailyGoalMinutes) &&
+            (identical(other.todayFocusMinutes, todayFocusMinutes) ||
+                other.todayFocusMinutes == todayFocusMinutes) &&
+            (identical(other.dailyGoalAchieved, dailyGoalAchieved) ||
+                other.dailyGoalAchieved == dailyGoalAchieved));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -756,6 +923,11 @@ class _$SessionStatsImpl implements _SessionStats {
     const DeepCollectionEquality().hash(_badges),
     streakDays,
     longestStreakDays,
+    consistencyBreaks,
+    pomodoroSessionsCompleted,
+    dailyGoalMinutes,
+    todayFocusMinutes,
+    dailyGoalAchieved,
   );
 
   /// Create a copy of SessionStats
@@ -779,6 +951,11 @@ abstract class _SessionStats implements SessionStats {
     required final List<AchievementBadge> badges,
     final int streakDays,
     final int longestStreakDays,
+    final int consistencyBreaks,
+    final int pomodoroSessionsCompleted,
+    final int dailyGoalMinutes,
+    final int todayFocusMinutes,
+    final bool dailyGoalAchieved,
   }) = _$SessionStatsImpl;
 
   factory _SessionStats.fromJson(Map<String, dynamic> json) =
@@ -794,6 +971,16 @@ abstract class _SessionStats implements SessionStats {
   int get streakDays;
   @override
   int get longestStreakDays;
+  @override
+  int get consistencyBreaks;
+  @override
+  int get pomodoroSessionsCompleted;
+  @override
+  int get dailyGoalMinutes;
+  @override
+  int get todayFocusMinutes;
+  @override
+  bool get dailyGoalAchieved;
 
   /// Create a copy of SessionStats
   /// with the given fields replaced by the non-null parameter values.

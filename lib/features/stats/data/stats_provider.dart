@@ -4,8 +4,9 @@ import '../../blocklist/data/blocklist_provider.dart';
 import '../../profile/data/user_profile_provider.dart';
 
 final statsProvider = Provider<SessionStats>((ref) {
+  ref.watch(storageMutationProvider);
   final storage = ref.watch(storageServiceProvider);
-  final profile = ref.read(userProfileProvider);
+  final profile = ref.watch(userProfileProvider);
   final logs = storage.getSessionLogs();
   final unlockedIds = storage.getUnlockedBadgeIds();
 
@@ -41,6 +42,16 @@ final statsProvider = Provider<SessionStats>((ref) {
 
   final weeklyTotalMin = breakdown.fold(0, (sum, d) => sum + d.focusMinutes);
 
+  final todayLogs = logs.where(
+    (l) =>
+        l.timestamp.year == now.year &&
+        l.timestamp.month == now.month &&
+        l.timestamp.day == now.day &&
+        l.isCompleted,
+  );
+  final todayFocusMinutes = todayLogs.fold(0, (sum, l) => sum + l.durationMinutes);
+  final dailyGoalAchieved = todayFocusMinutes >= profile.dailyGoalMinutes;
+
   // Dynamic Badge Unlocking Engine
   final totalSessions = logs.where((l) => l.isCompleted).length;
   final strictModeMinutes = logs
@@ -54,6 +65,9 @@ final statsProvider = Provider<SessionStats>((ref) {
       description: 'Focus for 25 min',
       iconAsset: 'shield_clock',
       isUnlocked: unlockedIds.contains('1') || profile.totalFocusMinutes >= 25,
+      currentProgress: profile.totalFocusMinutes.clamp(0, 25),
+      targetProgress: 25,
+      progressUnit: 'min',
     ),
     AchievementBadge(
       id: '2',
@@ -61,6 +75,9 @@ final statsProvider = Provider<SessionStats>((ref) {
       description: '7 days streak',
       iconAsset: 'crown',
       isUnlocked: unlockedIds.contains('2') || profile.currentStreak >= 7,
+      currentProgress: profile.currentStreak.clamp(0, 7),
+      targetProgress: 7,
+      progressUnit: 'days',
     ),
     AchievementBadge(
       id: '3',
@@ -68,6 +85,9 @@ final statsProvider = Provider<SessionStats>((ref) {
       description: '10 sessions',
       iconAsset: 'volcano',
       isUnlocked: unlockedIds.contains('3') || totalSessions >= 10,
+      currentProgress: totalSessions.clamp(0, 10),
+      targetProgress: 10,
+      progressUnit: 'sessions',
     ),
     AchievementBadge(
       id: '4',
@@ -75,6 +95,9 @@ final statsProvider = Provider<SessionStats>((ref) {
       description: '5h in strict mode',
       iconAsset: 'dino_glasses',
       isUnlocked: unlockedIds.contains('4') || strictModeMinutes >= 300,
+      currentProgress: strictModeMinutes.clamp(0, 300),
+      targetProgress: 300,
+      progressUnit: 'min',
     ),
     AchievementBadge(
       id: '5',
@@ -83,6 +106,31 @@ final statsProvider = Provider<SessionStats>((ref) {
       iconAsset: 'fireball',
       isUnlocked:
           unlockedIds.contains('5') || profile.totalFocusMinutes >= 1500,
+      currentProgress: profile.totalFocusMinutes.clamp(0, 1500),
+      targetProgress: 1500,
+      progressUnit: 'min',
+    ),
+    AchievementBadge(
+      id: '6',
+      title: 'Pomodoro Master',
+      description: '50 pomodoro sessions',
+      iconAsset: 'timer',
+      isUnlocked:
+          unlockedIds.contains('6') || profile.pomodoroSessionsCompleted >= 50,
+      currentProgress: profile.pomodoroSessionsCompleted.clamp(0, 50),
+      targetProgress: 50,
+      progressUnit: 'pomodoros',
+    ),
+    AchievementBadge(
+      id: '7',
+      title: 'Goal Crusher',
+      description: '7 days hitting goal',
+      iconAsset: 'target',
+      isUnlocked:
+          unlockedIds.contains('7') || profile.dailyGoalDays >= 7,
+      currentProgress: profile.dailyGoalDays.clamp(0, 7),
+      targetProgress: 7,
+      progressUnit: 'days',
     ),
   ];
 
@@ -92,5 +140,10 @@ final statsProvider = Provider<SessionStats>((ref) {
     badges: allBadges,
     streakDays: profile.currentStreak,
     longestStreakDays: profile.longestStreak,
+    consistencyBreaks: profile.totalConsistencyBreaks,
+    pomodoroSessionsCompleted: profile.pomodoroSessionsCompleted,
+    dailyGoalMinutes: profile.dailyGoalMinutes,
+    todayFocusMinutes: todayFocusMinutes,
+    dailyGoalAchieved: dailyGoalAchieved,
   );
 });

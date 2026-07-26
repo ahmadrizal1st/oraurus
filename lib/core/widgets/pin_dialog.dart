@@ -56,12 +56,25 @@ class _PinDialogState extends State<PinDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final subtitleColor = theme.colorScheme.onSurface.withValues(alpha: 0.6);
+    final dotColor = theme.colorScheme.onSurface.withValues(alpha: 0.3);
+    final buttonBg = theme.brightness == Brightness.dark
+        ? const Color(0xFF1B3D30)
+        : Colors.white;
+    final buttonBorder = theme.brightness == Brightness.dark
+        ? Colors.white24
+        : const Color(0xFFE2E9E3);
+    final buttonTextColor = theme.colorScheme.onSurface;
+
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: theme.colorScheme.surface,
       child: Padding(
         padding: const EdgeInsets.all(24.0),
-        child: Column(
+        child: SizedBox(
+          width: 320,
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.lock, color: AppColors.warmAmber, size: 40),
@@ -74,7 +87,7 @@ class _PinDialogState extends State<PinDialog> {
             const SizedBox(height: 8),
             Text(
               widget.subtitle,
-              style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 14, color: subtitleColor),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -91,10 +104,10 @@ class _PinDialogState extends State<PinDialog> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isFilled
-                        ? AppColors.forestGreen
-                        : const Color(0xFFD3DEC8),
+                        ? theme.colorScheme.primary
+                        : dotColor,
                     border: Border.all(
-                      color: AppColors.forestGreen,
+                      color: theme.colorScheme.primary,
                       width: 1.5,
                     ),
                   ),
@@ -129,40 +142,41 @@ class _PinDialogState extends State<PinDialog> {
               ),
               itemBuilder: (context, index) {
                 if (index == 9) {
-                  return const SizedBox.shrink(); // Empty left space
+                  return const SizedBox.shrink();
                 }
                 if (index == 10) {
-                  return _buildKeypadButton('0');
+                  return _buildKeypadButton('0', buttonBg, buttonBorder, buttonTextColor);
                 }
                 if (index == 11) {
                   return IconButton(
                     onPressed: _onBackspace,
-                    icon: const Icon(Icons.backspace),
+                    icon: Icon(Icons.backspace, color: theme.colorScheme.onSurface),
                   );
                 }
-                return _buildKeypadButton('${index + 1}');
+                return _buildKeypadButton('${index + 1}', buttonBg, buttonBorder, buttonTextColor);
               },
             ),
 
             const SizedBox(height: 16),
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(
+              child: Text(
                 'Cancel',
                 style: TextStyle(
-                  color: AppColors.forestGreen,
+                  color: theme.colorScheme.primary,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
               ),
             ),
           ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildKeypadButton(String digit) {
+  Widget _buildKeypadButton(String digit, Color bg, Color border, Color textColor) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -170,17 +184,17 @@ class _PinDialogState extends State<PinDialog> {
         onTap: () => _onKeyPress(digit),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: bg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E9E3), width: 1.5),
+            border: Border.all(color: border, width: 1.5),
           ),
           alignment: Alignment.center,
           child: Text(
             digit,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: AppColors.forestGreen,
+              color: textColor,
             ),
           ),
         ),
@@ -227,12 +241,26 @@ class _SetPinDialogState extends State<SetPinDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final subtitleColor = theme.colorScheme.onSurface.withValues(alpha: 0.6);
+    final dotColor = theme.colorScheme.onSurface.withValues(alpha: 0.3);
+    final buttonBg = theme.brightness == Brightness.dark
+        ? const Color(0xFF1B3D30)
+        : Colors.white;
+    final buttonBorder = theme.brightness == Brightness.dark
+        ? Colors.white24
+        : const Color(0xFFE2E9E3);
+    final buttonTextColor = theme.colorScheme.onSurface;
+
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: theme.colorScheme.surface,
       child: Padding(
         padding: const EdgeInsets.all(24.0),
-        child: Column(
+        child: SizedBox(
+          width: 320,
+          child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.lock_reset, color: AppColors.warmAmber, size: 40),
@@ -245,7 +273,7 @@ class _SetPinDialogState extends State<SetPinDialog> {
             const SizedBox(height: 8),
             Text(
               widget.subtitle,
-              style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 14, color: subtitleColor),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -262,10 +290,10 @@ class _SetPinDialogState extends State<SetPinDialog> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isFilled
-                        ? AppColors.forestGreen
-                        : const Color(0xFFD3DEC8),
+                        ? theme.colorScheme.primary
+                        : dotColor,
                     border: Border.all(
-                      color: AppColors.forestGreen,
+                      color: theme.colorScheme.primary,
                       width: 1.5,
                     ),
                   ),
@@ -291,37 +319,39 @@ class _SetPinDialogState extends State<SetPinDialog> {
                   return const SizedBox.shrink();
                 }
                 if (index == 10) {
-                  return _buildKeypadButton('0');
+                  return _buildKeypadButton('0', buttonBg, buttonBorder, buttonTextColor);
                 }
                 if (index == 11) {
                   return IconButton(
                     onPressed: _onBackspace,
-                    icon: const Icon(Icons.backspace),
+                    icon: Icon(Icons.backspace, color: theme.colorScheme.onSurface),
                   );
                 }
-                return _buildKeypadButton('${index + 1}');
+                return _buildKeypadButton('${index + 1}', buttonBg, buttonBorder, buttonTextColor);
               },
             ),
 
             const SizedBox(height: 16),
             TextButton(
               onPressed: () => Navigator.of(context).pop(null),
-              child: const Text(
+              child: Text(
                 'Cancel',
                 style: TextStyle(
-                  color: AppColors.forestGreen,
+                  color: theme.colorScheme.primary,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
               ),
             ),
           ],
+          ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildKeypadButton(String digit) {
+  Widget _buildKeypadButton(String digit, Color bg, Color border, Color textColor) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -329,17 +359,17 @@ class _SetPinDialogState extends State<SetPinDialog> {
         onTap: () => _onKeyPress(digit),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: bg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E9E3), width: 1.5),
+            border: Border.all(color: border, width: 1.5),
           ),
           alignment: Alignment.center,
           child: Text(
             digit,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: AppColors.forestGreen,
+              color: textColor,
             ),
           ),
         ),

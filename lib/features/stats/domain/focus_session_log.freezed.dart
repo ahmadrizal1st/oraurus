@@ -27,6 +27,8 @@ mixin _$FocusSessionLog {
   bool get isStrictMode => throw _privateConstructorUsedError;
   int get xpEarned => throw _privateConstructorUsedError;
   bool get isCompleted => throw _privateConstructorUsedError;
+  bool get isPomodoro => throw _privateConstructorUsedError;
+  int get pomodoroSessions => throw _privateConstructorUsedError;
 
   /// Serializes this FocusSessionLog to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -52,6 +54,8 @@ abstract class $FocusSessionLogCopyWith<$Res> {
     bool isStrictMode,
     int xpEarned,
     bool isCompleted,
+    bool isPomodoro,
+    int pomodoroSessions,
   });
 }
 
@@ -76,6 +80,8 @@ class _$FocusSessionLogCopyWithImpl<$Res, $Val extends FocusSessionLog>
     Object? isStrictMode = null,
     Object? xpEarned = null,
     Object? isCompleted = null,
+    Object? isPomodoro = null,
+    Object? pomodoroSessions = null,
   }) {
     return _then(
       _value.copyWith(
@@ -103,6 +109,14 @@ class _$FocusSessionLogCopyWithImpl<$Res, $Val extends FocusSessionLog>
                 ? _value.isCompleted
                 : isCompleted // ignore: cast_nullable_to_non_nullable
                       as bool,
+            isPomodoro: null == isPomodoro
+                ? _value.isPomodoro
+                : isPomodoro // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            pomodoroSessions: null == pomodoroSessions
+                ? _value.pomodoroSessions
+                : pomodoroSessions // ignore: cast_nullable_to_non_nullable
+                      as int,
           )
           as $Val,
     );
@@ -125,6 +139,8 @@ abstract class _$$FocusSessionLogImplCopyWith<$Res>
     bool isStrictMode,
     int xpEarned,
     bool isCompleted,
+    bool isPomodoro,
+    int pomodoroSessions,
   });
 }
 
@@ -148,6 +164,8 @@ class __$$FocusSessionLogImplCopyWithImpl<$Res>
     Object? isStrictMode = null,
     Object? xpEarned = null,
     Object? isCompleted = null,
+    Object? isPomodoro = null,
+    Object? pomodoroSessions = null,
   }) {
     return _then(
       _$FocusSessionLogImpl(
@@ -175,6 +193,14 @@ class __$$FocusSessionLogImplCopyWithImpl<$Res>
             ? _value.isCompleted
             : isCompleted // ignore: cast_nullable_to_non_nullable
                   as bool,
+        isPomodoro: null == isPomodoro
+            ? _value.isPomodoro
+            : isPomodoro // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        pomodoroSessions: null == pomodoroSessions
+            ? _value.pomodoroSessions
+            : pomodoroSessions // ignore: cast_nullable_to_non_nullable
+                  as int,
       ),
     );
   }
@@ -190,6 +216,8 @@ class _$FocusSessionLogImpl implements _FocusSessionLog {
     required this.isStrictMode,
     required this.xpEarned,
     this.isCompleted = true,
+    this.isPomodoro = false,
+    this.pomodoroSessions = 0,
   });
 
   factory _$FocusSessionLogImpl.fromJson(Map<String, dynamic> json) =>
@@ -208,10 +236,16 @@ class _$FocusSessionLogImpl implements _FocusSessionLog {
   @override
   @JsonKey()
   final bool isCompleted;
+  @override
+  @JsonKey()
+  final bool isPomodoro;
+  @override
+  @JsonKey()
+  final int pomodoroSessions;
 
   @override
   String toString() {
-    return 'FocusSessionLog(id: $id, timestamp: $timestamp, durationMinutes: $durationMinutes, isStrictMode: $isStrictMode, xpEarned: $xpEarned, isCompleted: $isCompleted)';
+    return 'FocusSessionLog(id: $id, timestamp: $timestamp, durationMinutes: $durationMinutes, isStrictMode: $isStrictMode, xpEarned: $xpEarned, isCompleted: $isCompleted, isPomodoro: $isPomodoro, pomodoroSessions: $pomodoroSessions)';
   }
 
   @override
@@ -229,7 +263,11 @@ class _$FocusSessionLogImpl implements _FocusSessionLog {
             (identical(other.xpEarned, xpEarned) ||
                 other.xpEarned == xpEarned) &&
             (identical(other.isCompleted, isCompleted) ||
-                other.isCompleted == isCompleted));
+                other.isCompleted == isCompleted) &&
+            (identical(other.isPomodoro, isPomodoro) ||
+                other.isPomodoro == isPomodoro) &&
+            (identical(other.pomodoroSessions, pomodoroSessions) ||
+                other.pomodoroSessions == pomodoroSessions));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -242,6 +280,8 @@ class _$FocusSessionLogImpl implements _FocusSessionLog {
     isStrictMode,
     xpEarned,
     isCompleted,
+    isPomodoro,
+    pomodoroSessions,
   );
 
   /// Create a copy of FocusSessionLog
@@ -269,6 +309,8 @@ abstract class _FocusSessionLog implements FocusSessionLog {
     required final bool isStrictMode,
     required final int xpEarned,
     final bool isCompleted,
+    final bool isPomodoro,
+    final int pomodoroSessions,
   }) = _$FocusSessionLogImpl;
 
   factory _FocusSessionLog.fromJson(Map<String, dynamic> json) =
@@ -286,6 +328,10 @@ abstract class _FocusSessionLog implements FocusSessionLog {
   int get xpEarned;
   @override
   bool get isCompleted;
+  @override
+  bool get isPomodoro;
+  @override
+  int get pomodoroSessions;
 
   /// Create a copy of FocusSessionLog
   /// with the given fields replaced by the non-null parameter values.

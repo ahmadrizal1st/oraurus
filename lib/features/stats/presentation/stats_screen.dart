@@ -5,7 +5,9 @@ import '../../../core/utils/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/oraurus_mascot.dart';
 import '../../profile/data/user_profile_provider.dart';
+import '../../blocklist/data/blocklist_provider.dart';
 import '../data/stats_provider.dart';
+import '../domain/session_stats.dart';
 
 class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});
@@ -22,6 +24,10 @@ class StatsScreen extends ConsumerWidget {
         return 'assets/illustrations/badges/rex-pro.png';
       case '5':
         return 'assets/illustrations/badges/focus-master.png';
+      case '6':
+        return 'assets/illustrations/badges/pomodoro-master.png';
+      case '7':
+        return 'assets/illustrations/badges/goal-crusher.png';
       default:
         return 'assets/illustrations/badges/first-focus.png';
     }
@@ -35,7 +41,7 @@ class StatsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Image.asset('assets/logo.png', height: 40),
+        title: Image.asset('assets/text.png', height: 40),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -114,7 +120,9 @@ class StatsScreen extends ConsumerWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.primaryContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.primaryContainer,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
@@ -122,7 +130,9 @@ class StatsScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
                                 ),
                               ),
                             ),
@@ -138,7 +148,9 @@ class StatsScreen extends ConsumerWidget {
                       child: LinearProgressIndicator(
                         value: profile.currentXp / 3000,
                         minHeight: 12,
-                        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.primaryContainer,
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           AppColors.warmAmber,
                         ),
@@ -152,40 +164,20 @@ class StatsScreen extends ConsumerWidget {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          _buildMilestoneStage(
-                            'Lv. 1',
-                            'Dino Egg',
-                            DinoStage.egg,
-                            false,
-                          ),
+                          _buildMilestoneStage(context, 'Lv. 1', 'Dino Egg', DinoStage.egg,
+                              profile.currentLevel == 1),
                           _buildArrow(),
-                          _buildMilestoneStage(
-                            'Lv. 2',
-                            'Hatchling',
-                            DinoStage.hatchling,
-                            false,
-                          ),
+                          _buildMilestoneStage(context, 'Lv. 2', 'Hatchling', DinoStage.hatchling,
+                              profile.currentLevel >= 2 && profile.currentLevel < 7),
                           _buildArrow(),
-                          _buildMilestoneStage(
-                            'Lv. 7',
-                            'Baby Rex',
-                            DinoStage.babyRex,
-                            true,
-                          ),
+                          _buildMilestoneStage(context, 'Lv. 7', 'Baby Rex', DinoStage.babyRex,
+                              profile.currentLevel >= 7 && profile.currentLevel < 12),
                           _buildArrow(),
-                          _buildMilestoneStage(
-                            'Lv. 12',
-                            'Teen Rex',
-                            DinoStage.teenRex,
-                            false,
-                          ),
+                          _buildMilestoneStage(context, 'Lv. 12', 'Teen Rex', DinoStage.teenRex,
+                              profile.currentLevel >= 12 && profile.currentLevel < 20),
                           _buildArrow(),
-                          _buildMilestoneStage(
-                            'Lv. 20',
-                            'Alpha Rex',
-                            DinoStage.alphaRex,
-                            false,
-                          ),
+                          _buildMilestoneStage(context, 'Lv. 20', 'Alpha Rex', DinoStage.alphaRex,
+                              profile.currentLevel >= 20),
                         ],
                       ),
                     ),
@@ -204,8 +196,8 @@ class StatsScreen extends ConsumerWidget {
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text(
+                      children: [
+                        const Text(
                           'Focus Time This Week',
                           style: TextStyle(
                             fontSize: 17,
@@ -213,30 +205,38 @@ class StatsScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'Total: 14h 35m',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textMuted,
-                          ),
+                          'Total: ${_formatDuration(stats.weeklyTotalMinutes)}', // dari statsProvider (real)
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textMuted),
                         ),
                       ],
                     ),
                     const SizedBox(height: 24),
 
-                    // Custom Weekly Bar Chart
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        _buildBar('Mon', '1h 20m', 0.4),
-                        _buildBar('Tue', '2h 35m', 0.8),
-                        _buildBar('Wed', '3h 10m', 1.0),
-                        _buildBar('Thu', '2h 00m', 0.65),
-                        _buildBar('Fri', '2h 45m', 0.85),
-                        _buildBar('Sat', '1h 05m', 0.35),
-                        _buildBar('Sun', '', 0.0, isPlaceholder: true),
-                      ],
+                      children: () {
+                        final maxMinutes = stats.weeklyBreakdown.fold<int>(
+                          1,
+                          (max, d) => d.focusMinutes > max ? d.focusMinutes : max,
+                        );
+                        final baseline = maxMinutes > 1 ? maxMinutes : 60;
+                        return stats.weeklyBreakdown.map((day) {
+                          final hasData = day.focusMinutes > 0;
+                          final ratio = hasData ? day.focusMinutes / baseline : 0.0;
+                          final barAlpha = hasData
+                              ? (0.35 + (day.focusMinutes / baseline) * 0.65)
+                              : 0.0;
+                          return _buildBar(
+                            context,
+                            day.dayName,
+                            hasData ? _formatDuration(day.focusMinutes) : '',
+                            ratio,
+                            barAlpha: barAlpha,
+                            isPlaceholder: !hasData,
+                          );
+                        }).toList();
+                      }(),
                     ),
                   ],
                 ),
@@ -289,72 +289,126 @@ class StatsScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    if (stats.consistencyBreaks > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 16),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${stats.consistencyBreaks}x pelanggaran konsistensi',
+                              style: const TextStyle(
+                                color: AppColors.error,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     const SizedBox(height: 16),
 
-                    // 14 Day Grid Matrix
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 14,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 7,
-                            mainAxisSpacing: 10,
-                            crossAxisSpacing: 10,
-                            childAspectRatio: 0.9,
-                          ),
-                      itemBuilder: (context, index) {
-                        final dateNum = 22 + index;
-                        final isEgg = (index == 6);
-                        final isFuture = (index >= 12);
+                    Builder(
+                      builder: (context) {
+                        final logs = ref.watch(storageServiceProvider).getSessionLogs();
+                        final today = DateTime.now();
+                        final startDate = today.subtract(const Duration(days: 20));
 
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: isFuture
-                                ? Colors.transparent
-                                : (isEgg
-                                      ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.8)
-                                      : Theme.of(context).colorScheme.primaryContainer),
-                            borderRadius: BorderRadius.circular(12),
-                            border: isFuture
-                                ? Border.all(
-                                    color: Theme.of(context).dividerColor,
-                                    style: BorderStyle.solid,
-                                  )
-                                : null,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                '${dateNum > 30 ? dateNum - 30 : dateNum}',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textMuted,
-                                ),
+                        int getFocusMinutesOn(DateTime date) {
+                          return logs
+                              .where(
+                                (l) =>
+                                    l.isCompleted &&
+                                    l.timestamp.year == date.year &&
+                                    l.timestamp.month == date.month &&
+                                    l.timestamp.day == date.day,
+                              )
+                              .fold(0, (sum, l) => sum + l.durationMinutes);
+                        }
+
+                        String trackAsset(int minutes) {
+                          if (minutes >= 60) return 'assets/illustrations/track-lg.png';
+                          if (minutes >= 25) return 'assets/illustrations/track-md.png';
+                          return 'assets/illustrations/track-sm.png';
+                        }
+
+                        return Column(
+                          children: List.generate(3, (rowIndex) {
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                top: rowIndex > 0 ? 4 : 0,
                               ),
-                              const SizedBox(height: 2),
-                              if (isEgg)
-                                Image.asset(
-                                  'assets/illustrations/streak-egg.png',
-                                  width: 20,
-                                  height: 20,
-                                )
-                              else if (!isFuture)
-                                Image.asset(
-                                  index % 3 == 0
-                                      ? 'assets/illustrations/track-sm.png'
-                                      : (index % 3 == 1
-                                            ? 'assets/illustrations/track-md.png'
-                                            : 'assets/illustrations/track-lg.png'),
-                                  width: 20,
-                                  height: 20,
-                                )
-                              else
-                                const SizedBox(height: 20),
-                            ],
-                          ),
+                              child: Row(
+                                children: List.generate(7, (colIndex) {
+                                  final index = rowIndex * 7 + colIndex;
+                                  final date = startDate.add(Duration(days: index));
+                                  final isFuture = date.isAfter(today);
+                                  final isToday =
+                                      date.year == today.year &&
+                                      date.month == today.month &&
+                                      date.day == today.day;
+                                  final hasSession = !isFuture && getFocusMinutesOn(date) > 0;
+
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 14),
+                                        decoration: BoxDecoration(
+                                          color: isFuture
+                                              ? Colors.transparent
+                                              : (isToday
+                                                    ? Theme.of(context)
+                                                          .colorScheme
+                                                          .primaryContainer
+                                                          .withValues(alpha: 0.8)
+                                                    : Theme.of(context).colorScheme.primaryContainer),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: isFuture
+                                              ? Border.all(
+                                                  color: Theme.of(context).dividerColor,
+                                                  style: BorderStyle.solid,
+                                                )
+                                              : (isToday
+                                                    ? Border.all(color: AppColors.warmAmber, width: 2)
+                                                    : null),
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              '${date.day}',
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.textMuted,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            if (isToday && !hasSession)
+                                              Image.asset(
+                                                'assets/illustrations/streak-egg.png',
+                                                width: 28,
+                                                height: 28,
+                                              )
+                                            else if (hasSession)
+                                              Image.asset(
+                                                trackAsset(getFocusMinutesOn(date)),
+                                                width: 28,
+                                                height: 28,
+                                              )
+                                            else
+                                              const SizedBox(height: 28),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            );
+                          }),
                         );
                       },
                     ),
@@ -365,7 +419,129 @@ class StatsScreen extends ConsumerWidget {
 
             const SizedBox(height: 16),
 
-            // Card 4: Badges Grid
+            // Card 4: Daily Goal
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Daily Goal',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Set your daily focus target',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textMuted.withValues(alpha: 0.8),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${stats.todayFocusMinutes} / ${stats.dailyGoalMinutes} min today',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '${(stats.todayFocusMinutes / stats.dailyGoalMinutes * 100).clamp(0, 100).toInt()}%',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: stats.dailyGoalAchieved
+                                ? AppColors.forestGreen
+                                : AppColors.warmAmber,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: (stats.todayFocusMinutes / stats.dailyGoalMinutes)
+                            .clamp(0.0, 1.0),
+                        minHeight: 10,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHigh,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          stats.dailyGoalAchieved
+                              ? AppColors.forestGreen
+                              : AppColors.warmAmber,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Set Target',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [15, 30, 45, 60, 90, 120].map((min) {
+                        final isSelected = profile.dailyGoalMinutes == min;
+                        return ChoiceChip(
+                          label: Text('${min}min'),
+                          selected: isSelected,
+                          onSelected: (selected) {
+                            if (selected) {
+                              ref
+                                  .read(userProfileProvider.notifier)
+                                  .setDailyGoal(min);
+                            }
+                          },
+                          selectedColor: AppColors.warmAmber,
+                          labelStyle: TextStyle(
+                            color: isSelected ? Colors.white : null,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    if (profile.dailyGoalDays > 0) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(
+                            AppIcons.award,
+                            size: 16,
+                            color: AppColors.warmAmber,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Goal achieved ${profile.dailyGoalDays} day${profile.dailyGoalDays == 1 ? '' : 's'}!',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.warmAmber,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Card 5: Badges
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(18.0),
@@ -373,102 +549,102 @@ class StatsScreen extends ConsumerWidget {
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text(
-                          'Badges',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                      children: [
                         Row(
                           children: [
-                            Text(
-                              'View All',
+                            const Text(
+                              'Badges',
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 17,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.warmAmber,
                               ),
                             ),
-                            Icon(
-                              AppIcons.chevronRight,
-                              color: AppColors.warmAmber,
-                              size: 18,
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.warmAmber.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                '${stats.badges.where((b) => b.isUnlocked).length}/${stats.badges.length}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.warmAmber,
+                                ),
+                              ),
                             ),
                           ],
+                        ),
+                        GestureDetector(
+                          onTap: () => _showAllBadgesModal(context, stats.badges),
+                          child: const Row(
+                            children: [
+                              Text(
+                                'View All',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.warmAmber,
+                                ),
+                              ),
+                              Icon(
+                                AppIcons.chevronRight,
+                                color: AppColors.warmAmber,
+                                size: 18,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: stats.badges.map((badge) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 12.0),
-                            child: Container(
-                              width: 105,
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
+                    Builder(
+                      builder: (context) {
+                        final unlocked =
+                            stats.badges.where((b) => b.isUnlocked).toList();
+                        if (unlocked.isEmpty) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: Column(
+                              children: [
+                                Image.asset(
+                                  'assets/illustrations/badges/first-focus.png',
+                                  width: 48,
+                                  height: 48,
+                                  color: AppColors.textMuted.withValues(alpha: 0.3),
                                 ),
-                              ),
-                              child: Column(
-                                children: [
-                                  Image.asset(
-                                    _getBadgeAssetPath(badge.id),
-                                    width: 48,
-                                    height: 48,
-                                    fit: BoxFit.contain,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            Container(
-                                              padding: const EdgeInsets.all(10),
-                                              decoration: BoxDecoration(
-                                                color: Theme.of(context).colorScheme.primaryContainer,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Icon(
-                                                AppIcons.award,
-                                                color: Theme.of(
-                                                  context,
-                                                ).colorScheme.primary,
-                                                size: 24,
-                                              ),
-                                            ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'No badges yet. Keep focusing!',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textMuted.withValues(alpha: 0.6),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    badge.title,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    badge.description,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: AppColors.textMuted,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           );
-                        }).toList(),
-                      ),
+                        }
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: unlocked.map((badge) {
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 12.0),
+                                child: _BadgePreviewCard(
+                                  badge: badge,
+                                  assetPath: _getBadgeAssetPath(badge.id),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -481,55 +657,175 @@ class StatsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildMilestoneStage(
-    String level,
-    String label,
-    DinoStage stage,
-    bool isActive,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: isActive ? AppColors.sageGreen : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        border: isActive
-            ? Border.all(color: AppColors.forestGreen, width: 1.5)
-            : null,
+  void _showAllBadgesModal(BuildContext context, List<AchievementBadge> badges) {
+    final unlockedCount = badges.where((b) => b.isUnlocked).length;
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: Column(
-        children: [
-          OraurusMascot(stage: stage, size: 45, isSleeping: false),
-          const SizedBox(height: 6),
-          Text(
-            level,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-          ),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.65,
+          minChildSize: 0.4,
+          maxChildSize: 0.85,
+          expand: false,
+          builder: (ctx, scrollController) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: AppColors.textMuted.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'All Badges',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.warmAmber.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '$unlockedCount/${badges.length} unlocked',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.warmAmber,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Complete challenges to unlock badges and evolve your Dino!',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: GridView.builder(
+                      controller: scrollController,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 1.1,
+                      ),
+                      itemCount: badges.length,
+                      itemBuilder: (ctx, index) {
+                        final badge = badges[index];
+                        return _BadgeDetailCard(badge: badge, assetPath: _getBadgeAssetPath(badge.id));
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
+
+  String _formatDuration(int totalMinutes) {
+    final h = totalMinutes ~/ 60;
+    final m = totalMinutes % 60;
+    if (h == 0) return '${m}m';
+    if (m == 0) return '${h}h';
+    return '${h}h ${m.toString().padLeft(2, '0')}m';
+  }
+
+  Widget _buildMilestoneStage(
+  BuildContext context,
+  String level,
+  String label,
+  DinoStage stage,
+  bool isActive,
+) {
+  final containerColor = isActive
+      ? Theme.of(context).colorScheme.primaryContainer
+      : Colors.transparent;
+  final containerBorder = isActive
+      ? Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6), width: 1.5)
+      : Border.all(color: Theme.of(context).dividerColor.withValues(alpha: 0.2));
+  final labelColor = isActive
+      ? Theme.of(context).colorScheme.onPrimaryContainer
+      : null;
+  final subLabelColor = isActive
+      ? Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7)
+      : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: containerColor,
+      borderRadius: BorderRadius.circular(16),
+      border: containerBorder,
+    ),
+    child: Column(
+      children: [
+        OraurusMascot(stage: stage, size: 45, isSleeping: false),
+        const SizedBox(height: 6),
+        Text(
+          level,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: labelColor,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: subLabelColor),
+        ),
+      ],
+    ),
+  );
+}
 
   Widget _buildArrow() {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.0),
-      child: Icon(
-        AppIcons.chevronRight,
-        color: AppColors.warmAmber,
-        size: 20,
-      ),
+      child: Icon(AppIcons.chevronRight, color: AppColors.warmAmber, size: 20),
     );
   }
 
   Widget _buildBar(
+    BuildContext context,
     String day,
     String timeText,
     double heightFactor, {
+    double barAlpha = 1.0,
     bool isPlaceholder = false,
   }) {
+    final borderColor = Theme.of(context).dividerColor.withValues(alpha: isPlaceholder ? 0.5 : 0.5);
+    final borderWidth = isPlaceholder ? 1.0 : 1.5;
     return Column(
       children: [
         Text(
@@ -544,19 +840,22 @@ class StatsScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: borderColor,
+              width: borderWidth,
+              style: BorderStyle.solid,
+            ),
           ),
           child: Container(
             width: 32,
             height: isPlaceholder ? 110 : (110 * heightFactor),
             decoration: BoxDecoration(
-              color: isPlaceholder ? Colors.transparent : AppColors.forestGreen,
+              color: isPlaceholder
+                  ? Colors.transparent
+                  : Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.warmAmber.withValues(alpha: barAlpha)
+                      : AppColors.forestGreen.withValues(alpha: barAlpha),
               borderRadius: BorderRadius.circular(8),
-              border: isPlaceholder
-                  ? Border.all(
-                      color: const Color(0xFFDCD7C9),
-                      style: BorderStyle.solid,
-                    )
-                  : null,
             ),
           ),
         ),
@@ -566,6 +865,210 @@ class StatsScreen extends ConsumerWidget {
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
         ),
       ],
+    );
+  }
+}
+
+class _BadgePreviewCard extends StatelessWidget {
+  final AchievementBadge badge;
+  final String assetPath;
+
+  const _BadgePreviewCard({
+    required this.badge,
+    required this.assetPath,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 105,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).disabledColor,
+                BlendMode.saturation,
+              ),
+              child: Image.asset(
+                assetPath,
+                width: 48,
+                height: 48,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    AppIcons.award,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 24,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            badge.title,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            badge.description,
+            style: const TextStyle(
+              fontSize: 10,
+              color: AppColors.textMuted,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BadgeDetailCard extends StatelessWidget {
+  final AchievementBadge badge;
+  final String assetPath;
+
+  const _BadgeDetailCard({
+    required this.badge,
+    required this.assetPath,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isUnlocked = badge.isUnlocked;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isUnlocked
+            ? (isDark
+                  ? AppColors.forestGreen.withValues(alpha: 0.2)
+                  : AppColors.sageGreen.withValues(alpha: 0.35))
+            : Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isUnlocked
+              ? AppColors.forestGreen.withValues(alpha: 0.4)
+              : Theme.of(context).dividerColor.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: isUnlocked ? 1.0 : 0.35,
+                child: Image.asset(
+                  assetPath,
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      AppIcons.award,
+                      color: isUnlocked
+                          ? AppColors.forestGreen
+                          : AppColors.textMuted,
+                      size: 28,
+                    ),
+                  ),
+                ),
+              ),
+              if (!isUnlocked)
+                Icon(
+                  Icons.lock,
+                  size: 20,
+                  color: AppColors.textMuted.withValues(alpha: 0.7),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            badge.title,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: isUnlocked ? null : AppColors.textMuted,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: isUnlocked
+                  ? AppColors.forestGreen.withValues(alpha: 0.15)
+                  : AppColors.textMuted.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              isUnlocked ? 'Unlocked' : 'Locked',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: isUnlocked
+                    ? AppColors.forestGreen
+                    : AppColors.textMuted,
+              ),
+            ),
+          ),
+          if (!isUnlocked && badge.targetProgress > 1) ...[
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: badge.currentProgress / badge.targetProgress,
+                minHeight: 4,
+                backgroundColor: AppColors.textMuted.withValues(alpha: 0.12),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColors.warmAmber.withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${badge.currentProgress}/${badge.targetProgress} ${badge.progressUnit}',
+              style: TextStyle(
+                fontSize: 10,
+                color: AppColors.textMuted.withValues(alpha: 0.7),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

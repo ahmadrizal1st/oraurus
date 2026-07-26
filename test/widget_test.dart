@@ -12,9 +12,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          storageServiceProvider.overrideWithValue(storageService),
-        ],
+        overrides: [storageServiceProvider.overrideWithValue(storageService)],
         child: const OraurusApp(),
       ),
     );

@@ -7,18 +7,25 @@ part 'user_profile.g.dart';
 class UserProfile with _$UserProfile {
   const factory UserProfile({
     required String id,
-    required String name,
-    @Default('1234') String pin,
-    @Default(2450) int currentXp,
-    @Default(7) int currentLevel,
-    @Default('Baby Rex') String stageName,
-    @Default(12) int currentStreak,
-    @Default(18) int longestStreak,
-    @Default(2915) int totalFocusMinutes, // 48h 35m
+    @Default('RexFocus') String name,
+    @Default('') String pin,
+    @Default(0) int currentXp,
+    @Default(1) int currentLevel,
+    @Default('Dino Egg') String stageName,
+    @Default(0) int currentStreak,
+    @Default(0) int longestStreak,
+    @Default(0) int totalFocusMinutes,
+    String? lastSessionDate,
     @Default(true) bool notificationBlockingEnabled,
     @Default(true) bool strictModeDefault,
     @Default(false) bool isDarkMode,
     @Default(true) bool soundEnabled,
+    @Default(0) int totalConsistencyBreaks,
+    @Default(0) int pomodoroSessionsCompleted,
+    @Default(60) int dailyGoalMinutes,
+    @Default(0) int dailyGoalDays,
+    String? lastDailyGoalDate,
+    @Default('classic') String countdownStyle,
   }) = _UserProfile;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) =>

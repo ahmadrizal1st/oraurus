@@ -10,8 +10,11 @@ class AchievementBadge with _$AchievementBadge {
     required String title,
     required String description,
     required String iconAsset,
-    @Default(true) bool isUnlocked,
+    @Default(false) bool isUnlocked,
     DateTime? unlockedAt,
+    @Default(0) int currentProgress,
+    @Default(1) int targetProgress,
+    @Default('') String progressUnit,
   }) = _AchievementBadge;
 
   factory AchievementBadge.fromJson(Map<String, dynamic> json) =>
@@ -37,8 +40,13 @@ class SessionStats with _$SessionStats {
     required int weeklyTotalMinutes,
     required List<DailyFocusStat> weeklyBreakdown,
     required List<AchievementBadge> badges,
-    @Default(12) int streakDays,
-    @Default(18) int longestStreakDays,
+    @Default(0) int streakDays,
+    @Default(0) int longestStreakDays,
+    @Default(0) int consistencyBreaks,
+    @Default(0) int pomodoroSessionsCompleted,
+    @Default(60) int dailyGoalMinutes,
+    @Default(0) int todayFocusMinutes,
+    @Default(false) bool dailyGoalAchieved,
   }) = _SessionStats;
 
   factory SessionStats.fromJson(Map<String, dynamic> json) =>

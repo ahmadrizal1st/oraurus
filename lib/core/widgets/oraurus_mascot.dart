@@ -26,9 +26,7 @@ class OraurusMascot extends StatelessWidget {
       case DinoStage.hatchling:
         return 'assets/illustrations/egg-hatch.png';
       case DinoStage.babyRex:
-        return isSleeping
-            ? 'assets/illustrations/babydino-focus.png'
-            : 'assets/illustrations/babydino-greeting.png';
+        return 'assets/illustrations/babydino-focus.png';
       case DinoStage.teenRex:
         return 'assets/illustrations/teen-rex.png';
       case DinoStage.alphaRex:
@@ -54,14 +52,14 @@ class OraurusMascot extends StatelessWidget {
                   offset: const Offset(0, 4),
                 ),
               ],
-              border: Border.all(color: const Color(0xFFEFEBE0), width: 1.5),
+              border: Border.all(color: Theme.of(context).dividerColor, width: 1.5),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.favorite,
-                  color: AppColors.forestGreen,
+                  color: Theme.of(context).colorScheme.primary,
                   size: 16,
                 ),
                 const SizedBox(width: 6),

@@ -12,6 +12,8 @@ class FocusSessionLog with _$FocusSessionLog {
     required bool isStrictMode,
     required int xpEarned,
     @Default(true) bool isCompleted,
+    @Default(false) bool isPomodoro,
+    @Default(0) int pomodoroSessions,
   }) = _FocusSessionLog;
 
   factory FocusSessionLog.fromJson(Map<String, dynamic> json) =>

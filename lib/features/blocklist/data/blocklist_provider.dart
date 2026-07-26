@@ -8,6 +8,10 @@ final storageServiceProvider = Provider<StorageService>((ref) {
   );
 });
 
+/// Counter that increments on every storage mutation (session log, badge, etc).
+/// Providers that depend on storage data can watch this to re-evaluate.
+final storageMutationProvider = StateProvider<int>((ref) => 0);
+
 final blockListProvider =
     StateNotifierProvider<BlockListNotifier, List<BlockedItem>>((ref) {
       final storage = ref.watch(storageServiceProvider);

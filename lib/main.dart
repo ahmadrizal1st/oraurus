@@ -11,6 +11,8 @@ import 'features/stats/presentation/stats_screen.dart';
 import 'features/profile/presentation/profile_screen.dart';
 import 'features/blocklist/presentation/blocklist_screen.dart';
 import 'features/blocklist/data/blocklist_provider.dart';
+import 'features/focus_session/domain/focus_session.dart';
+import 'features/focus_session/data/focus_session_provider.dart';
 
 import 'features/profile/data/user_profile_provider.dart';
 
@@ -36,10 +38,7 @@ final appRouter = GoRouter(
     ShellRoute(
       navigatorKey: _shellNavigatorKey,
       builder: (context, state, child) {
-        return MainNavigationShell(
-          currentPath: state.uri.path,
-          child: child,
-        );
+        return MainNavigationShell(currentPath: state.uri.path, child: child);
       },
       routes: [
         GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
@@ -64,6 +63,11 @@ final appRouter = GoRouter(
   ],
 );
 
+class NoScrollbarBehavior extends ScrollBehavior {
+  @override
+  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) => child;
+}
+
 class OraurusApp extends ConsumerWidget {
   const OraurusApp({super.key});
 
@@ -76,6 +80,7 @@ class OraurusApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Oraurus - Anti-Distraction Blocker',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: NoScrollbarBehavior(),
       theme: AppTheme.theme,
       darkTheme: AppTheme.darkTheme,
       themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
@@ -84,7 +89,7 @@ class OraurusApp extends ConsumerWidget {
   }
 }
 
-class MainNavigationShell extends StatelessWidget {
+class MainNavigationShell extends ConsumerWidget {
   final Widget child;
   final String currentPath;
 
@@ -101,7 +106,23 @@ class MainNavigationShell extends StatelessWidget {
     return 0;
   }
 
-  void _onItemTapped(int index, BuildContext context) {
+  void _onItemTapped(int index, BuildContext context, WidgetRef ref) {
+    final session = ref.read(focusSessionProvider);
+    if (session.status == SessionStatus.running) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Sesi sedang berlangsung. Akhiri sesi dulu sebelum navigasi.',
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.warmAmber,
+          duration: const Duration(seconds: 2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          margin: const EdgeInsets.all(16),
+        ),
+      );
+      return;
+    }
     switch (index) {
       case 0:
         context.go('/');
@@ -119,17 +140,26 @@ class MainNavigationShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final selectedIndex = _calculateSelectedIndex();
     final isFocusPage = selectedIndex == 1;
+    final session = ref.watch(focusSessionProvider);
+    final isSessionRunning = session.status == SessionStatus.running;
 
     return Scaffold(
       extendBody: true,
       backgroundColor: isFocusPage
           ? AppColors.forestGreen
           : Theme.of(context).scaffoldBackgroundColor,
-      body: child,
-      bottomNavigationBar: Container(
+      body: Center(
+        child: SizedBox(
+          width: 480,
+          child: child,
+        ),
+      ),
+      bottomNavigationBar: isSessionRunning
+          ? null
+          : Container(
         color: Colors.transparent,
         child: SafeArea(
           child: Container(
@@ -153,9 +183,7 @@ class MainNavigationShell extends StatelessWidget {
               border: Border.all(
                 color: isFocusPage
                     ? Colors.white.withValues(alpha: 0.15)
-                    : Theme.of(
-                        context,
-                      ).dividerColor.withValues(alpha: 0.2),
+                    : Theme.of(context).dividerColor.withValues(alpha: 0.2),
                 width: 1.5,
               ),
             ),
@@ -166,25 +194,25 @@ class MainNavigationShell extends StatelessWidget {
                   icon: AppIcons.home,
                   label: 'Home',
                   isSelected: selectedIndex == 0,
-                  onTap: () => _onItemTapped(0, context),
+                  onTap: () => _onItemTapped(0, context, ref),
                 ),
                 _NavItem(
                   icon: AppIcons.target,
                   label: 'Focus',
                   isSelected: selectedIndex == 1,
-                  onTap: () => _onItemTapped(1, context),
+                  onTap: () => _onItemTapped(1, context, ref),
                 ),
                 _NavItem(
                   icon: AppIcons.barChart2,
                   label: 'Stats',
                   isSelected: selectedIndex == 2,
-                  onTap: () => _onItemTapped(2, context),
+                  onTap: () => _onItemTapped(2, context, ref),
                 ),
                 _NavItem(
                   icon: AppIcons.user,
                   label: 'Profile',
                   isSelected: selectedIndex == 3,
-                  onTap: () => _onItemTapped(3, context),
+                  onTap: () => _onItemTapped(3, context, ref),
                 ),
               ],
             ),

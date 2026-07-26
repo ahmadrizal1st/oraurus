@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:file_picker/file_picker.dart';
+import '../../../core/utils/download_helper.dart';
 import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/oraurus_mascot.dart';
 import '../../../core/widgets/pin_dialog.dart';
 import '../data/user_profile_provider.dart';
+import '../../../core/utils/dino_level_helper.dart';
+import '../../blocklist/data/blocklist_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -31,7 +37,7 @@ class ProfileScreen extends ConsumerWidget {
             context.go('/');
           },
         ),
-        title: Image.asset('assets/logo.png', height: 40),
+        title: Image.asset('assets/text.png', height: 40),
         centerTitle: true,
         actions: [
           IconButton(
@@ -122,11 +128,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
-                        AppIcons.award,
-                        color: Colors.white,
-                        size: 14,
-                      ),
+                      const Icon(AppIcons.award, color: Colors.white, size: 14),
                     ],
                   ),
                 ),
@@ -160,11 +162,11 @@ class ProfileScreen extends ConsumerWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: LinearProgressIndicator(
-                  value: profile.currentXp > 3000
-                      ? 1.0
-                      : profile.currentXp / 3000,
+                  value: DinoLevelHelper.progressInTier(profile.currentXp),
                   minHeight: 8,
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer,
                   valueColor: const AlwaysStoppedAnimation<Color>(
                     AppColors.warmAmber,
                   ),
@@ -277,6 +279,20 @@ class ProfileScreen extends ConsumerWidget {
                     title: 'Help / Support',
                     subtitle: 'Get help and contact support',
                     onTap: () => _showHelpModal(context),
+                  ),
+                  Divider(
+                    height: 1,
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.2),
+                  ),
+                  _buildMenuItem(
+                    context: context,
+                    icon: Icons.delete_outline,
+                    title: 'Reset All Data',
+                    subtitle: 'Clear all focus data & start fresh',
+                    onTap: () => _showResetDataDialog(context, ref),
+                    isDestructive: true,
                   ),
                 ],
               ),
@@ -402,33 +418,32 @@ class ProfileScreen extends ConsumerWidget {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    bool isDestructive = false,
   }) {
+    final color = isDestructive ? AppColors.error : Theme.of(context).colorScheme.onPrimaryContainer;
     return ListTile(
       onTap: onTap,
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
+          color: isDestructive ? AppColors.error.withValues(alpha: 0.1) : Theme.of(context).colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(
           icon,
-          color: Theme.of(context).colorScheme.onPrimaryContainer,
+          color: color,
           size: 22,
         ),
       ),
       title: Text(
         title,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: isDestructive ? AppColors.error : null),
       ),
       subtitle: Text(
         subtitle,
         style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
       ),
-      trailing: const Icon(
-        AppIcons.chevronRight,
-        color: AppColors.textMuted,
-      ),
+      trailing: Icon(AppIcons.chevronRight, color: isDestructive ? AppColors.error.withValues(alpha: 0.5) : AppColors.textMuted),
     );
   }
 
@@ -443,6 +458,7 @@ class ProfileScreen extends ConsumerWidget {
         return Consumer(
           builder: (context, ref, child) {
             final profile = ref.watch(userProfileProvider);
+            final theme = Theme.of(context);
 
             return Padding(
               padding: const EdgeInsets.all(24.0),
@@ -455,9 +471,9 @@ class ProfileScreen extends ConsumerWidget {
                     size: 36,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Application Settings',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
                   ),
                   const SizedBox(height: 16),
                   SwitchListTile(
@@ -470,7 +486,6 @@ class ProfileScreen extends ConsumerWidget {
                           ? 'Dark (Midnight Forest)'
                           : 'Light (Dino Green)',
                     ),
-                    activeThumbColor: AppColors.warmAmber,
                     value: profile.isDarkMode,
                     onChanged: (val) {
                       ref
@@ -488,7 +503,6 @@ class ProfileScreen extends ConsumerWidget {
                     subtitle: Text(
                       profile.soundEnabled ? 'Enabled' : 'Disabled (Muted)',
                     ),
-                    activeThumbColor: AppColors.warmAmber,
                     value: profile.soundEnabled,
                     onChanged: (val) {
                       ref.read(userProfileProvider.notifier).toggleSound(val);
@@ -512,6 +526,7 @@ class ProfileScreen extends ConsumerWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
+        final theme = Theme.of(context);
         return Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
@@ -519,22 +534,22 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               const Icon(
                 AppIcons.helpCircle,
-                color: AppColors.forestGreen,
+                color: AppColors.warmAmber,
                 size: 36,
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Oraurus Help & Support',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 '• How to level up? Complete focus sessions without cheating.\n'
                 '• What is Ora Peduli Mode? Strict mode prevents exiting until timer ends.\n'
                 '• Need help? Contact support@oraurus.app',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppColors.textMuted,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   height: 1.5,
                 ),
               ),
@@ -547,6 +562,51 @@ class ProfileScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+
+  void _showResetDataDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      useRootNavigator: true,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_rounded, color: AppColors.error, size: 28),
+            SizedBox(width: 10),
+            Text('Reset All Data', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          ],
+        ),
+        content: const Text(
+          'This will permanently delete all your focus data, XP, level, badges, blocklist, and settings. This action cannot be undone.',
+          style: TextStyle(fontSize: 14, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            onPressed: () async {
+              await ref.read(storageServiceProvider).clearAll();
+              ref.invalidate(userProfileProvider);
+              ref.invalidate(storageMutationProvider);
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text('All data has been reset.'),
+                    backgroundColor: Theme.of(context).colorScheme.inverseSurface,
+                  ),
+                );
+              }
+            },
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -565,9 +625,9 @@ class ProfileScreen extends ConsumerWidget {
       ref.read(userProfileProvider.notifier).updatePin(newPin);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Security PIN updated successfully!'),
-            backgroundColor: AppColors.forestGreen,
+          SnackBar(
+            content: const Text('Security PIN updated successfully!'),
+            backgroundColor: Theme.of(context).colorScheme.inverseSurface,
           ),
         );
       }
@@ -583,6 +643,7 @@ class ProfileScreen extends ConsumerWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
+        final theme = Theme.of(context);
         return StatefulBuilder(
           builder: (context, setModalState) {
             return Padding(
@@ -592,13 +653,13 @@ class ProfileScreen extends ConsumerWidget {
                 children: [
                   const Icon(
                     AppIcons.bellRing,
-                    color: AppColors.forestGreen,
+                    color: AppColors.warmAmber,
                     size: 40,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Notification Preferences',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
                   ),
                   const SizedBox(height: 16),
                   SwitchListTile(
@@ -607,7 +668,7 @@ class ProfileScreen extends ConsumerWidget {
                       'Suppress alert popups when focus session is active',
                     ),
                     value: profile.notificationBlockingEnabled,
-                    activeTrackColor: AppColors.forestGreen,
+                    activeTrackColor: Theme.of(context).colorScheme.primary,
                     onChanged: (val) {
                       ref
                           .read(userProfileProvider.notifier)
@@ -633,6 +694,7 @@ class ProfileScreen extends ConsumerWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
+        final theme = Theme.of(context);
         return Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
@@ -640,37 +702,42 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               const Icon(
                 AppIcons.folderSync,
-                color: AppColors.forestGreen,
+                color: AppColors.warmAmber,
                 size: 40,
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Offline Data Backup',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Export your block lists, focus stats, and dino XP to a local file, or restore from a previous backup.',
-                style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () {
+                  onPressed: () async {
                     final jsonStr = ref
                         .read(userProfileProvider.notifier)
                         .exportBackup();
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Exported Backup JSON (${jsonStr.length} bytes)',
-                        ),
-                        backgroundColor: AppColors.forestGreen,
-                      ),
-                    );
+                    if (context.mounted) Navigator.pop(context);
+                    if (kIsWeb) {
+                      downloadFile(jsonStr, 'oraurus_backup.json');
+                    } else {
+                      await Clipboard.setData(ClipboardData(text: jsonStr));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text('Backup copied to clipboard!'),
+                            backgroundColor: Theme.of(context).colorScheme.inverseSurface,
+                          ),
+                        );
+                      }
+                    }
                   },
                   icon: const Icon(AppIcons.download),
                   label: const Text('Export JSON File'),
@@ -680,13 +747,41 @@ class ProfileScreen extends ConsumerWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Select backup JSON file to import...'),
-                      ),
+                  onPressed: () async {
+                    final result = await FilePicker.platform.pickFiles(
+                      type: FileType.any,
+                      withData: true,
                     );
+                    if (result == null || result.files.isEmpty) return;
+
+                    String content;
+                    final file = result.files.single;
+                    if (file.bytes != null) {
+                      content = String.fromCharCodes(file.bytes!);
+                    } else {
+                      return;
+                    }
+
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      final success = await ref
+                          .read(userProfileProvider.notifier)
+                          .importBackup(content);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              success
+                                  ? 'Backup imported successfully!'
+                                  : 'Import failed. Invalid backup file.',
+                            ),
+                            backgroundColor: success
+                                ? Theme.of(context).colorScheme.inverseSurface
+                                : Theme.of(context).colorScheme.errorContainer,
+                          ),
+                        );
+                      }
+                    }
                   },
                   icon: const Icon(AppIcons.upload),
                   label: const Text('Import Backup File'),

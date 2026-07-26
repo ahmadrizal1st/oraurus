@@ -15,6 +15,8 @@ _$FocusSessionLogImpl _$$FocusSessionLogImplFromJson(
   isStrictMode: json['isStrictMode'] as bool,
   xpEarned: (json['xpEarned'] as num).toInt(),
   isCompleted: json['isCompleted'] as bool? ?? true,
+  isPomodoro: json['isPomodoro'] as bool? ?? false,
+  pomodoroSessions: (json['pomodoroSessions'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$$FocusSessionLogImplToJson(
@@ -26,4 +28,6 @@ Map<String, dynamic> _$$FocusSessionLogImplToJson(
   'isStrictMode': instance.isStrictMode,
   'xpEarned': instance.xpEarned,
   'isCompleted': instance.isCompleted,
+  'isPomodoro': instance.isPomodoro,
+  'pomodoroSessions': instance.pomodoroSessions,
 };

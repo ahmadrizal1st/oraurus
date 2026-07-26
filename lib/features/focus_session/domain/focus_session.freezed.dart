@@ -27,9 +27,14 @@ mixin _$FocusSession {
   SessionStatus get status => throw _privateConstructorUsedError;
   bool get isStrictMode => throw _privateConstructorUsedError;
   int get xpEarned => throw _privateConstructorUsedError;
+  int get consistencyBreaks => throw _privateConstructorUsedError;
   DateTime? get startTime => throw _privateConstructorUsedError;
   DateTime? get endTime => throw _privateConstructorUsedError;
   String? get category => throw _privateConstructorUsedError;
+  bool get pomodoroMode => throw _privateConstructorUsedError;
+  PomodoroPhase get pomodoroPhase => throw _privateConstructorUsedError;
+  int get pomodoroCycle => throw _privateConstructorUsedError;
+  int get pomodoroBreakCycle => throw _privateConstructorUsedError;
 
   /// Serializes this FocusSession to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -55,9 +60,14 @@ abstract class $FocusSessionCopyWith<$Res> {
     SessionStatus status,
     bool isStrictMode,
     int xpEarned,
+    int consistencyBreaks,
     DateTime? startTime,
     DateTime? endTime,
     String? category,
+    bool pomodoroMode,
+    PomodoroPhase pomodoroPhase,
+    int pomodoroCycle,
+    int pomodoroBreakCycle,
   });
 }
 
@@ -82,9 +92,14 @@ class _$FocusSessionCopyWithImpl<$Res, $Val extends FocusSession>
     Object? status = null,
     Object? isStrictMode = null,
     Object? xpEarned = null,
+    Object? consistencyBreaks = null,
     Object? startTime = freezed,
     Object? endTime = freezed,
     Object? category = freezed,
+    Object? pomodoroMode = null,
+    Object? pomodoroPhase = null,
+    Object? pomodoroCycle = null,
+    Object? pomodoroBreakCycle = null,
   }) {
     return _then(
       _value.copyWith(
@@ -112,6 +127,10 @@ class _$FocusSessionCopyWithImpl<$Res, $Val extends FocusSession>
                 ? _value.xpEarned
                 : xpEarned // ignore: cast_nullable_to_non_nullable
                       as int,
+            consistencyBreaks: null == consistencyBreaks
+                ? _value.consistencyBreaks
+                : consistencyBreaks // ignore: cast_nullable_to_non_nullable
+                      as int,
             startTime: freezed == startTime
                 ? _value.startTime
                 : startTime // ignore: cast_nullable_to_non_nullable
@@ -124,6 +143,22 @@ class _$FocusSessionCopyWithImpl<$Res, $Val extends FocusSession>
                 ? _value.category
                 : category // ignore: cast_nullable_to_non_nullable
                       as String?,
+            pomodoroMode: null == pomodoroMode
+                ? _value.pomodoroMode
+                : pomodoroMode // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            pomodoroPhase: null == pomodoroPhase
+                ? _value.pomodoroPhase
+                : pomodoroPhase // ignore: cast_nullable_to_non_nullable
+                      as PomodoroPhase,
+            pomodoroCycle: null == pomodoroCycle
+                ? _value.pomodoroCycle
+                : pomodoroCycle // ignore: cast_nullable_to_non_nullable
+                      as int,
+            pomodoroBreakCycle: null == pomodoroBreakCycle
+                ? _value.pomodoroBreakCycle
+                : pomodoroBreakCycle // ignore: cast_nullable_to_non_nullable
+                      as int,
           )
           as $Val,
     );
@@ -146,9 +181,14 @@ abstract class _$$FocusSessionImplCopyWith<$Res>
     SessionStatus status,
     bool isStrictMode,
     int xpEarned,
+    int consistencyBreaks,
     DateTime? startTime,
     DateTime? endTime,
     String? category,
+    bool pomodoroMode,
+    PomodoroPhase pomodoroPhase,
+    int pomodoroCycle,
+    int pomodoroBreakCycle,
   });
 }
 
@@ -172,9 +212,14 @@ class __$$FocusSessionImplCopyWithImpl<$Res>
     Object? status = null,
     Object? isStrictMode = null,
     Object? xpEarned = null,
+    Object? consistencyBreaks = null,
     Object? startTime = freezed,
     Object? endTime = freezed,
     Object? category = freezed,
+    Object? pomodoroMode = null,
+    Object? pomodoroPhase = null,
+    Object? pomodoroCycle = null,
+    Object? pomodoroBreakCycle = null,
   }) {
     return _then(
       _$FocusSessionImpl(
@@ -202,6 +247,10 @@ class __$$FocusSessionImplCopyWithImpl<$Res>
             ? _value.xpEarned
             : xpEarned // ignore: cast_nullable_to_non_nullable
                   as int,
+        consistencyBreaks: null == consistencyBreaks
+            ? _value.consistencyBreaks
+            : consistencyBreaks // ignore: cast_nullable_to_non_nullable
+                  as int,
         startTime: freezed == startTime
             ? _value.startTime
             : startTime // ignore: cast_nullable_to_non_nullable
@@ -214,6 +263,22 @@ class __$$FocusSessionImplCopyWithImpl<$Res>
             ? _value.category
             : category // ignore: cast_nullable_to_non_nullable
                   as String?,
+        pomodoroMode: null == pomodoroMode
+            ? _value.pomodoroMode
+            : pomodoroMode // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        pomodoroPhase: null == pomodoroPhase
+            ? _value.pomodoroPhase
+            : pomodoroPhase // ignore: cast_nullable_to_non_nullable
+                  as PomodoroPhase,
+        pomodoroCycle: null == pomodoroCycle
+            ? _value.pomodoroCycle
+            : pomodoroCycle // ignore: cast_nullable_to_non_nullable
+                  as int,
+        pomodoroBreakCycle: null == pomodoroBreakCycle
+            ? _value.pomodoroBreakCycle
+            : pomodoroBreakCycle // ignore: cast_nullable_to_non_nullable
+                  as int,
       ),
     );
   }
@@ -229,9 +294,14 @@ class _$FocusSessionImpl implements _FocusSession {
     this.status = SessionStatus.idle,
     this.isStrictMode = true,
     this.xpEarned = 0,
+    this.consistencyBreaks = 0,
     this.startTime,
     this.endTime,
     this.category,
+    this.pomodoroMode = false,
+    this.pomodoroPhase = PomodoroPhase.focus,
+    this.pomodoroCycle = 0,
+    this.pomodoroBreakCycle = 0,
   });
 
   factory _$FocusSessionImpl.fromJson(Map<String, dynamic> json) =>
@@ -253,15 +323,30 @@ class _$FocusSessionImpl implements _FocusSession {
   @JsonKey()
   final int xpEarned;
   @override
+  @JsonKey()
+  final int consistencyBreaks;
+  @override
   final DateTime? startTime;
   @override
   final DateTime? endTime;
   @override
   final String? category;
+  @override
+  @JsonKey()
+  final bool pomodoroMode;
+  @override
+  @JsonKey()
+  final PomodoroPhase pomodoroPhase;
+  @override
+  @JsonKey()
+  final int pomodoroCycle;
+  @override
+  @JsonKey()
+  final int pomodoroBreakCycle;
 
   @override
   String toString() {
-    return 'FocusSession(id: $id, targetDurationSeconds: $targetDurationSeconds, elapsedSeconds: $elapsedSeconds, status: $status, isStrictMode: $isStrictMode, xpEarned: $xpEarned, startTime: $startTime, endTime: $endTime, category: $category)';
+    return 'FocusSession(id: $id, targetDurationSeconds: $targetDurationSeconds, elapsedSeconds: $elapsedSeconds, status: $status, isStrictMode: $isStrictMode, xpEarned: $xpEarned, consistencyBreaks: $consistencyBreaks, startTime: $startTime, endTime: $endTime, category: $category, pomodoroMode: $pomodoroMode, pomodoroPhase: $pomodoroPhase, pomodoroCycle: $pomodoroCycle, pomodoroBreakCycle: $pomodoroBreakCycle)';
   }
 
   @override
@@ -279,11 +364,21 @@ class _$FocusSessionImpl implements _FocusSession {
                 other.isStrictMode == isStrictMode) &&
             (identical(other.xpEarned, xpEarned) ||
                 other.xpEarned == xpEarned) &&
+            (identical(other.consistencyBreaks, consistencyBreaks) ||
+                other.consistencyBreaks == consistencyBreaks) &&
             (identical(other.startTime, startTime) ||
                 other.startTime == startTime) &&
             (identical(other.endTime, endTime) || other.endTime == endTime) &&
             (identical(other.category, category) ||
-                other.category == category));
+                other.category == category) &&
+            (identical(other.pomodoroMode, pomodoroMode) ||
+                other.pomodoroMode == pomodoroMode) &&
+            (identical(other.pomodoroPhase, pomodoroPhase) ||
+                other.pomodoroPhase == pomodoroPhase) &&
+            (identical(other.pomodoroCycle, pomodoroCycle) ||
+                other.pomodoroCycle == pomodoroCycle) &&
+            (identical(other.pomodoroBreakCycle, pomodoroBreakCycle) ||
+                other.pomodoroBreakCycle == pomodoroBreakCycle));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -296,9 +391,14 @@ class _$FocusSessionImpl implements _FocusSession {
     status,
     isStrictMode,
     xpEarned,
+    consistencyBreaks,
     startTime,
     endTime,
     category,
+    pomodoroMode,
+    pomodoroPhase,
+    pomodoroCycle,
+    pomodoroBreakCycle,
   );
 
   /// Create a copy of FocusSession
@@ -323,9 +423,14 @@ abstract class _FocusSession implements FocusSession {
     final SessionStatus status,
     final bool isStrictMode,
     final int xpEarned,
+    final int consistencyBreaks,
     final DateTime? startTime,
     final DateTime? endTime,
     final String? category,
+    final bool pomodoroMode,
+    final PomodoroPhase pomodoroPhase,
+    final int pomodoroCycle,
+    final int pomodoroBreakCycle,
   }) = _$FocusSessionImpl;
 
   factory _FocusSession.fromJson(Map<String, dynamic> json) =
@@ -344,11 +449,21 @@ abstract class _FocusSession implements FocusSession {
   @override
   int get xpEarned;
   @override
+  int get consistencyBreaks;
+  @override
   DateTime? get startTime;
   @override
   DateTime? get endTime;
   @override
   String? get category;
+  @override
+  bool get pomodoroMode;
+  @override
+  PomodoroPhase get pomodoroPhase;
+  @override
+  int get pomodoroCycle;
+  @override
+  int get pomodoroBreakCycle;
 
   /// Create a copy of FocusSession
   /// with the given fields replaced by the non-null parameter values.

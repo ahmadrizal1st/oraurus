@@ -4,12 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/blocklist/domain/blocked_item.dart';
 import '../../features/profile/domain/user_profile.dart';
 import '../../features/stats/domain/focus_session_log.dart';
+import '../../features/focus_session/domain/focus_session.dart';
+import '../../features/focus_session/domain/pomodoro_config.dart';
 
 class StorageService {
   static const String _keyBlockedItems = 'oraurus_blocked_items';
   static const String _keyUserProfile = 'oraurus_user_profile';
   static const String _keySessionLogs = 'oraurus_session_logs';
   static const String _keyUnlockedBadges = 'oraurus_unlocked_badges';
+  static const String _keyCurrentSession = 'oraurus_current_session';
+  static const String _keyPomodoroConfig = 'oraurus_pomodoro_config';
+  static const String _keySelectedSound = 'oraurus_selected_sound';
+  static const String _keySoundVolume = 'oraurus_sound_volume';
 
   final SharedPreferences _prefs;
 
@@ -24,40 +30,7 @@ class StorageService {
   List<BlockedItem> getBlockedItems() {
     final raw = _prefs.getString(_keyBlockedItems);
     if (raw == null) {
-      return const [
-        BlockedItem(
-          id: '1',
-          name: 'Instagram',
-          packageOrDomain: 'com.instagram.android',
-          isApp: true,
-          isEnabled: true,
-          category: 'Social Media',
-        ),
-        BlockedItem(
-          id: '2',
-          name: 'YouTube',
-          packageOrDomain: 'com.google.android.youtube',
-          isApp: true,
-          isEnabled: true,
-          category: 'Entertainment',
-        ),
-        BlockedItem(
-          id: '3',
-          name: 'TikTok',
-          packageOrDomain: 'com.zhiliaoapp.musically',
-          isApp: true,
-          isEnabled: true,
-          category: 'Social Media',
-        ),
-        BlockedItem(
-          id: '4',
-          name: 'twitter.com',
-          packageOrDomain: 'twitter.com',
-          isApp: false,
-          isEnabled: true,
-          category: 'Websites',
-        ),
-      ];
+      return [];
     }
     try {
       final List list = jsonDecode(raw);
@@ -81,7 +54,6 @@ class StorageService {
       return const UserProfile(
         id: 'user_1',
         name: 'RexFocus',
-        pin: '1234',
         currentXp: 0,
         currentLevel: 1,
         stageName: 'Dino Egg',
@@ -93,13 +65,17 @@ class StorageService {
     try {
       return UserProfile.fromJson(jsonDecode(raw));
     } catch (e) {
+      debugPrint('Error parsing user profile, resetting to fresh state: $e');
       return const UserProfile(
         id: 'user_1',
         name: 'RexFocus',
-        pin: '1234',
         currentXp: 0,
         currentLevel: 1,
         stageName: 'Dino Egg',
+        currentStreak: 0,
+        longestStreak: 0,
+        totalFocusMinutes: 0,
+        lastSessionDate: null,
       );
     }
   }
@@ -138,6 +114,77 @@ class StorageService {
     await _prefs.setStringList(_keyUnlockedBadges, badgeIds.toList());
   }
 
+  // --- Current Session Persistence ---
+  FocusSession? getCurrentSession() {
+    final raw = _prefs.getString(_keyCurrentSession);
+    if (raw == null) return null;
+    try {
+      return FocusSession.fromJson(jsonDecode(raw));
+    } catch (e) {
+      debugPrint('Error parsing current session: $e');
+      return null;
+    }
+  }
+
+  Future<void> saveCurrentSession(FocusSession session) async {
+    await _prefs.setString(
+      _keyCurrentSession,
+      jsonEncode(session.toJson()),
+    );
+  }
+
+  Future<void> clearCurrentSession() async {
+    await _prefs.remove(_keyCurrentSession);
+  }
+
+  // --- Pomodoro Config ---
+  PomodoroConfig getPomodoroConfig() {
+    final raw = _prefs.getString(_keyPomodoroConfig);
+    if (raw == null) return const PomodoroConfig();
+    try {
+      return PomodoroConfig.fromJson(jsonDecode(raw));
+    } catch (e) {
+      debugPrint('Error parsing pomodoro config: $e');
+      return const PomodoroConfig();
+    }
+  }
+
+  Future<void> savePomodoroConfig(PomodoroConfig config) async {
+    await _prefs.setString(
+      _keyPomodoroConfig,
+      jsonEncode(config.toJson()),
+    );
+  }
+
+  // --- Soundscape ---
+  String getSelectedSound() {
+    return _prefs.getString(_keySelectedSound) ?? 'none';
+  }
+
+  Future<void> saveSelectedSound(String sound) async {
+    await _prefs.setString(_keySelectedSound, sound);
+  }
+
+  double getSoundVolume() {
+    return _prefs.getDouble(_keySoundVolume) ?? 0.5;
+  }
+
+  Future<void> saveSoundVolume(double volume) async {
+    await _prefs.setDouble(_keySoundVolume, volume);
+  }
+
+  // --- Reset All Data ---
+  Future<void> clearAll() async {
+    await _prefs.remove(_keyBlockedItems);
+    await _prefs.remove(_keyUserProfile);
+    await _prefs.remove(_keySessionLogs);
+    await _prefs.remove(_keyUnlockedBadges);
+    await _prefs.remove(_keyCurrentSession);
+    await _prefs.remove(_keyPomodoroConfig);
+    await _prefs.remove(_keySelectedSound);
+    await _prefs.remove(_keySoundVolume);
+  }
+
   // --- Export & Import Offline Backup JSON ---
   String exportBackupJson() {
     final data = {
@@ -148,6 +195,7 @@ class StorageService {
       'blocked_items': getBlockedItems().map((i) => i.toJson()).toList(),
       'session_logs': getSessionLogs().map((l) => l.toJson()).toList(),
       'unlocked_badges': getUnlockedBadgeIds().toList(),
+      'pomodoro_config': getPomodoroConfig().toJson(),
     };
     return const JsonEncoder.withIndent('  ').convert(data);
   }
@@ -178,6 +226,10 @@ class StorageService {
       if (data.containsKey('unlocked_badges')) {
         final List badges = data['unlocked_badges'];
         await saveUnlockedBadgeIds(badges.map((b) => b.toString()).toSet());
+      }
+      if (data.containsKey('pomodoro_config')) {
+        final config = PomodoroConfig.fromJson(data['pomodoro_config']);
+        await savePomodoroConfig(config);
       }
       return true;
     } catch (e) {

@@ -29,11 +29,18 @@ mixin _$UserProfile {
   String get stageName => throw _privateConstructorUsedError;
   int get currentStreak => throw _privateConstructorUsedError;
   int get longestStreak => throw _privateConstructorUsedError;
-  int get totalFocusMinutes => throw _privateConstructorUsedError; // 48h 35m
+  int get totalFocusMinutes => throw _privateConstructorUsedError;
+  String? get lastSessionDate => throw _privateConstructorUsedError;
   bool get notificationBlockingEnabled => throw _privateConstructorUsedError;
   bool get strictModeDefault => throw _privateConstructorUsedError;
   bool get isDarkMode => throw _privateConstructorUsedError;
   bool get soundEnabled => throw _privateConstructorUsedError;
+  int get totalConsistencyBreaks => throw _privateConstructorUsedError;
+  int get pomodoroSessionsCompleted => throw _privateConstructorUsedError;
+  int get dailyGoalMinutes => throw _privateConstructorUsedError;
+  int get dailyGoalDays => throw _privateConstructorUsedError;
+  String? get lastDailyGoalDate => throw _privateConstructorUsedError;
+  String get countdownStyle => throw _privateConstructorUsedError;
 
   /// Serializes this UserProfile to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -62,10 +69,17 @@ abstract class $UserProfileCopyWith<$Res> {
     int currentStreak,
     int longestStreak,
     int totalFocusMinutes,
+    String? lastSessionDate,
     bool notificationBlockingEnabled,
     bool strictModeDefault,
     bool isDarkMode,
     bool soundEnabled,
+    int totalConsistencyBreaks,
+    int pomodoroSessionsCompleted,
+    int dailyGoalMinutes,
+    int dailyGoalDays,
+    String? lastDailyGoalDate,
+    String countdownStyle,
   });
 }
 
@@ -93,10 +107,17 @@ class _$UserProfileCopyWithImpl<$Res, $Val extends UserProfile>
     Object? currentStreak = null,
     Object? longestStreak = null,
     Object? totalFocusMinutes = null,
+    Object? lastSessionDate = freezed,
     Object? notificationBlockingEnabled = null,
     Object? strictModeDefault = null,
     Object? isDarkMode = null,
     Object? soundEnabled = null,
+    Object? totalConsistencyBreaks = null,
+    Object? pomodoroSessionsCompleted = null,
+    Object? dailyGoalMinutes = null,
+    Object? dailyGoalDays = null,
+    Object? lastDailyGoalDate = freezed,
+    Object? countdownStyle = null,
   }) {
     return _then(
       _value.copyWith(
@@ -136,6 +157,10 @@ class _$UserProfileCopyWithImpl<$Res, $Val extends UserProfile>
                 ? _value.totalFocusMinutes
                 : totalFocusMinutes // ignore: cast_nullable_to_non_nullable
                       as int,
+            lastSessionDate: freezed == lastSessionDate
+                ? _value.lastSessionDate
+                : lastSessionDate // ignore: cast_nullable_to_non_nullable
+                      as String?,
             notificationBlockingEnabled: null == notificationBlockingEnabled
                 ? _value.notificationBlockingEnabled
                 : notificationBlockingEnabled // ignore: cast_nullable_to_non_nullable
@@ -152,6 +177,30 @@ class _$UserProfileCopyWithImpl<$Res, $Val extends UserProfile>
                 ? _value.soundEnabled
                 : soundEnabled // ignore: cast_nullable_to_non_nullable
                       as bool,
+            totalConsistencyBreaks: null == totalConsistencyBreaks
+                ? _value.totalConsistencyBreaks
+                : totalConsistencyBreaks // ignore: cast_nullable_to_non_nullable
+                      as int,
+            pomodoroSessionsCompleted: null == pomodoroSessionsCompleted
+                ? _value.pomodoroSessionsCompleted
+                : pomodoroSessionsCompleted // ignore: cast_nullable_to_non_nullable
+                      as int,
+            dailyGoalMinutes: null == dailyGoalMinutes
+                ? _value.dailyGoalMinutes
+                : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
+                      as int,
+            dailyGoalDays: null == dailyGoalDays
+                ? _value.dailyGoalDays
+                : dailyGoalDays // ignore: cast_nullable_to_non_nullable
+                      as int,
+            lastDailyGoalDate: freezed == lastDailyGoalDate
+                ? _value.lastDailyGoalDate
+                : lastDailyGoalDate // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            countdownStyle: null == countdownStyle
+                ? _value.countdownStyle
+                : countdownStyle // ignore: cast_nullable_to_non_nullable
+                      as String,
           )
           as $Val,
     );
@@ -177,10 +226,17 @@ abstract class _$$UserProfileImplCopyWith<$Res>
     int currentStreak,
     int longestStreak,
     int totalFocusMinutes,
+    String? lastSessionDate,
     bool notificationBlockingEnabled,
     bool strictModeDefault,
     bool isDarkMode,
     bool soundEnabled,
+    int totalConsistencyBreaks,
+    int pomodoroSessionsCompleted,
+    int dailyGoalMinutes,
+    int dailyGoalDays,
+    String? lastDailyGoalDate,
+    String countdownStyle,
   });
 }
 
@@ -207,10 +263,17 @@ class __$$UserProfileImplCopyWithImpl<$Res>
     Object? currentStreak = null,
     Object? longestStreak = null,
     Object? totalFocusMinutes = null,
+    Object? lastSessionDate = freezed,
     Object? notificationBlockingEnabled = null,
     Object? strictModeDefault = null,
     Object? isDarkMode = null,
     Object? soundEnabled = null,
+    Object? totalConsistencyBreaks = null,
+    Object? pomodoroSessionsCompleted = null,
+    Object? dailyGoalMinutes = null,
+    Object? dailyGoalDays = null,
+    Object? lastDailyGoalDate = freezed,
+    Object? countdownStyle = null,
   }) {
     return _then(
       _$UserProfileImpl(
@@ -250,6 +313,10 @@ class __$$UserProfileImplCopyWithImpl<$Res>
             ? _value.totalFocusMinutes
             : totalFocusMinutes // ignore: cast_nullable_to_non_nullable
                   as int,
+        lastSessionDate: freezed == lastSessionDate
+            ? _value.lastSessionDate
+            : lastSessionDate // ignore: cast_nullable_to_non_nullable
+                  as String?,
         notificationBlockingEnabled: null == notificationBlockingEnabled
             ? _value.notificationBlockingEnabled
             : notificationBlockingEnabled // ignore: cast_nullable_to_non_nullable
@@ -266,6 +333,30 @@ class __$$UserProfileImplCopyWithImpl<$Res>
             ? _value.soundEnabled
             : soundEnabled // ignore: cast_nullable_to_non_nullable
                   as bool,
+        totalConsistencyBreaks: null == totalConsistencyBreaks
+            ? _value.totalConsistencyBreaks
+            : totalConsistencyBreaks // ignore: cast_nullable_to_non_nullable
+                  as int,
+        pomodoroSessionsCompleted: null == pomodoroSessionsCompleted
+            ? _value.pomodoroSessionsCompleted
+            : pomodoroSessionsCompleted // ignore: cast_nullable_to_non_nullable
+                  as int,
+        dailyGoalMinutes: null == dailyGoalMinutes
+            ? _value.dailyGoalMinutes
+            : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
+                  as int,
+        dailyGoalDays: null == dailyGoalDays
+            ? _value.dailyGoalDays
+            : dailyGoalDays // ignore: cast_nullable_to_non_nullable
+                  as int,
+        lastDailyGoalDate: freezed == lastDailyGoalDate
+            ? _value.lastDailyGoalDate
+            : lastDailyGoalDate // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        countdownStyle: null == countdownStyle
+            ? _value.countdownStyle
+            : countdownStyle // ignore: cast_nullable_to_non_nullable
+                  as String,
       ),
     );
   }
@@ -276,18 +367,25 @@ class __$$UserProfileImplCopyWithImpl<$Res>
 class _$UserProfileImpl implements _UserProfile {
   const _$UserProfileImpl({
     required this.id,
-    required this.name,
-    this.pin = '1234',
-    this.currentXp = 2450,
-    this.currentLevel = 7,
-    this.stageName = 'Baby Rex',
-    this.currentStreak = 12,
-    this.longestStreak = 18,
-    this.totalFocusMinutes = 2915,
+    this.name = 'RexFocus',
+    this.pin = '',
+    this.currentXp = 0,
+    this.currentLevel = 1,
+    this.stageName = 'Dino Egg',
+    this.currentStreak = 0,
+    this.longestStreak = 0,
+    this.totalFocusMinutes = 0,
+    this.lastSessionDate,
     this.notificationBlockingEnabled = true,
     this.strictModeDefault = true,
     this.isDarkMode = false,
     this.soundEnabled = true,
+    this.totalConsistencyBreaks = 0,
+    this.pomodoroSessionsCompleted = 0,
+    this.dailyGoalMinutes = 60,
+    this.dailyGoalDays = 0,
+    this.lastDailyGoalDate,
+    this.countdownStyle = 'classic',
   });
 
   factory _$UserProfileImpl.fromJson(Map<String, dynamic> json) =>
@@ -296,6 +394,7 @@ class _$UserProfileImpl implements _UserProfile {
   @override
   final String id;
   @override
+  @JsonKey()
   final String name;
   @override
   @JsonKey()
@@ -318,7 +417,8 @@ class _$UserProfileImpl implements _UserProfile {
   @override
   @JsonKey()
   final int totalFocusMinutes;
-  // 48h 35m
+  @override
+  final String? lastSessionDate;
   @override
   @JsonKey()
   final bool notificationBlockingEnabled;
@@ -331,10 +431,27 @@ class _$UserProfileImpl implements _UserProfile {
   @override
   @JsonKey()
   final bool soundEnabled;
+  @override
+  @JsonKey()
+  final int totalConsistencyBreaks;
+  @override
+  @JsonKey()
+  final int pomodoroSessionsCompleted;
+  @override
+  @JsonKey()
+  final int dailyGoalMinutes;
+  @override
+  @JsonKey()
+  final int dailyGoalDays;
+  @override
+  final String? lastDailyGoalDate;
+  @override
+  @JsonKey()
+  final String countdownStyle;
 
   @override
   String toString() {
-    return 'UserProfile(id: $id, name: $name, pin: $pin, currentXp: $currentXp, currentLevel: $currentLevel, stageName: $stageName, currentStreak: $currentStreak, longestStreak: $longestStreak, totalFocusMinutes: $totalFocusMinutes, notificationBlockingEnabled: $notificationBlockingEnabled, strictModeDefault: $strictModeDefault, isDarkMode: $isDarkMode, soundEnabled: $soundEnabled)';
+    return 'UserProfile(id: $id, name: $name, pin: $pin, currentXp: $currentXp, currentLevel: $currentLevel, stageName: $stageName, currentStreak: $currentStreak, longestStreak: $longestStreak, totalFocusMinutes: $totalFocusMinutes, lastSessionDate: $lastSessionDate, notificationBlockingEnabled: $notificationBlockingEnabled, strictModeDefault: $strictModeDefault, isDarkMode: $isDarkMode, soundEnabled: $soundEnabled, totalConsistencyBreaks: $totalConsistencyBreaks, pomodoroSessionsCompleted: $pomodoroSessionsCompleted, dailyGoalMinutes: $dailyGoalMinutes, dailyGoalDays: $dailyGoalDays, lastDailyGoalDate: $lastDailyGoalDate, countdownStyle: $countdownStyle)';
   }
 
   @override
@@ -357,6 +474,8 @@ class _$UserProfileImpl implements _UserProfile {
                 other.longestStreak == longestStreak) &&
             (identical(other.totalFocusMinutes, totalFocusMinutes) ||
                 other.totalFocusMinutes == totalFocusMinutes) &&
+            (identical(other.lastSessionDate, lastSessionDate) ||
+                other.lastSessionDate == lastSessionDate) &&
             (identical(
                   other.notificationBlockingEnabled,
                   notificationBlockingEnabled,
@@ -368,12 +487,27 @@ class _$UserProfileImpl implements _UserProfile {
             (identical(other.isDarkMode, isDarkMode) ||
                 other.isDarkMode == isDarkMode) &&
             (identical(other.soundEnabled, soundEnabled) ||
-                other.soundEnabled == soundEnabled));
+                other.soundEnabled == soundEnabled) &&
+            (identical(other.totalConsistencyBreaks, totalConsistencyBreaks) ||
+                other.totalConsistencyBreaks == totalConsistencyBreaks) &&
+            (identical(
+                  other.pomodoroSessionsCompleted,
+                  pomodoroSessionsCompleted,
+                ) ||
+                other.pomodoroSessionsCompleted == pomodoroSessionsCompleted) &&
+            (identical(other.dailyGoalMinutes, dailyGoalMinutes) ||
+                other.dailyGoalMinutes == dailyGoalMinutes) &&
+            (identical(other.dailyGoalDays, dailyGoalDays) ||
+                other.dailyGoalDays == dailyGoalDays) &&
+            (identical(other.lastDailyGoalDate, lastDailyGoalDate) ||
+                other.lastDailyGoalDate == lastDailyGoalDate) &&
+            (identical(other.countdownStyle, countdownStyle) ||
+                other.countdownStyle == countdownStyle));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     name,
@@ -384,11 +518,18 @@ class _$UserProfileImpl implements _UserProfile {
     currentStreak,
     longestStreak,
     totalFocusMinutes,
+    lastSessionDate,
     notificationBlockingEnabled,
     strictModeDefault,
     isDarkMode,
     soundEnabled,
-  );
+    totalConsistencyBreaks,
+    pomodoroSessionsCompleted,
+    dailyGoalMinutes,
+    dailyGoalDays,
+    lastDailyGoalDate,
+    countdownStyle,
+  ]);
 
   /// Create a copy of UserProfile
   /// with the given fields replaced by the non-null parameter values.
@@ -407,7 +548,7 @@ class _$UserProfileImpl implements _UserProfile {
 abstract class _UserProfile implements UserProfile {
   const factory _UserProfile({
     required final String id,
-    required final String name,
+    final String name,
     final String pin,
     final int currentXp,
     final int currentLevel,
@@ -415,10 +556,17 @@ abstract class _UserProfile implements UserProfile {
     final int currentStreak,
     final int longestStreak,
     final int totalFocusMinutes,
+    final String? lastSessionDate,
     final bool notificationBlockingEnabled,
     final bool strictModeDefault,
     final bool isDarkMode,
     final bool soundEnabled,
+    final int totalConsistencyBreaks,
+    final int pomodoroSessionsCompleted,
+    final int dailyGoalMinutes,
+    final int dailyGoalDays,
+    final String? lastDailyGoalDate,
+    final String countdownStyle,
   }) = _$UserProfileImpl;
 
   factory _UserProfile.fromJson(Map<String, dynamic> json) =
@@ -441,7 +589,9 @@ abstract class _UserProfile implements UserProfile {
   @override
   int get longestStreak;
   @override
-  int get totalFocusMinutes; // 48h 35m
+  int get totalFocusMinutes;
+  @override
+  String? get lastSessionDate;
   @override
   bool get notificationBlockingEnabled;
   @override
@@ -450,6 +600,18 @@ abstract class _UserProfile implements UserProfile {
   bool get isDarkMode;
   @override
   bool get soundEnabled;
+  @override
+  int get totalConsistencyBreaks;
+  @override
+  int get pomodoroSessionsCompleted;
+  @override
+  int get dailyGoalMinutes;
+  @override
+  int get dailyGoalDays;
+  @override
+  String? get lastDailyGoalDate;
+  @override
+  String get countdownStyle;
 
   /// Create a copy of UserProfile
   /// with the given fields replaced by the non-null parameter values.

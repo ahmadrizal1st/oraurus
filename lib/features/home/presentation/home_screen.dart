@@ -5,6 +5,7 @@ import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/blocklist_icon_helper.dart';
+import '../../../core/widgets/pin_dialog.dart';
 import '../../blocklist/data/blocklist_provider.dart';
 import '../../profile/data/user_profile_provider.dart';
 import '../../focus_session/data/focus_session_provider.dart';
@@ -12,8 +13,31 @@ import '../../focus_session/domain/focus_session.dart';
 import '../../stats/data/stats_provider.dart';
 import '../../stats/domain/session_stats.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _hasShownPinSetup = false;
+
+  void _showSetPinDialog(BuildContext context) {
+    showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const SetPinDialog(
+        title: 'Set Your Security PIN',
+        subtitle: 'Create a 4-digit PIN to protect your focus sessions. '
+            'You will need this to bypass blocked apps in strict mode.',
+      ),
+    ).then((newPin) {
+      if (newPin != null && newPin.length == 4 && mounted) {
+        ref.read(userProfileProvider.notifier).updatePin(newPin);
+      }
+    });
+  }
 
   void _showNotificationModal(BuildContext context) {
     showModalBottomSheet(
@@ -53,8 +77,14 @@ class HomeScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final profile = ref.watch(userProfileProvider);
+    if (profile.pin.isEmpty && !_hasShownPinSetup) {
+      _hasShownPinSetup = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showSetPinDialog(context);
+      });
+    }
     final blockedItems = ref.watch(blockListProvider);
     final session = ref.watch(focusSessionProvider);
     final stats = ref.watch(statsProvider);
@@ -67,7 +97,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Image.asset('assets/logo.png', height: 40),
+        title: Image.asset('assets/text.png', height: 40),
         centerTitle: true,
         actions: [
           IconButton(
@@ -111,10 +141,9 @@ class HomeScreen extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.bold,
-                                color:
-                                    Theme.of(
-                                      context,
-                                    ).textTheme.bodyLarge?.color,
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodyLarge?.color,
                                 height: 1.2,
                               ),
                             ),
@@ -123,10 +152,9 @@ class HomeScreen extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color:
-                                    Theme.of(
-                                      context,
-                                    ).textTheme.bodyLarge?.color,
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodyLarge?.color,
                                 height: 1.2,
                               ),
                             ),
@@ -349,6 +377,74 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Daily Goal',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                '${stats.todayFocusMinutes} / ${stats.dailyGoalMinutes} min',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: stats.dailyGoalAchieved
+                                      ? AppColors.forestGreen
+                                      : AppColors.warmAmber,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: (stats.todayFocusMinutes / stats.dailyGoalMinutes)
+                                  .clamp(0.0, 1.0),
+                              minHeight: 10,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHigh,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                stats.dailyGoalAchieved
+                                    ? AppColors.forestGreen
+                                    : AppColors.warmAmber,
+                              ),
+                            ),
+                          ),
+                          if (stats.dailyGoalAchieved)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: const [
+                                  Text(
+                                    'Goal reached!',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.forestGreen,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -451,23 +547,38 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                   child: Builder(
                                     builder: (context) {
-                                      final assetPath = BlocklistIconHelper.getAssetPath(item);
+                                      final assetPath =
+                                          BlocklistIconHelper.getAssetPath(
+                                            item,
+                                          );
                                       if (assetPath != null) {
                                         return Image.asset(
                                           assetPath,
                                           width: 20,
                                           height: 20,
                                           fit: BoxFit.contain,
-                                          errorBuilder: (context, error, stackTrace) => Icon(
-                                            BlocklistIconHelper.getIcon(item),
-                                            color: BlocklistIconHelper.getIconColor(item),
-                                            size: 20,
-                                          ),
+                                          errorBuilder:
+                                              (
+                                                context,
+                                                error,
+                                                stackTrace,
+                                              ) => Icon(
+                                                BlocklistIconHelper.getIcon(
+                                                  item,
+                                                ),
+                                                color:
+                                                    BlocklistIconHelper.getIconColor(
+                                                      item,
+                                                    ),
+                                                size: 20,
+                                              ),
                                         );
                                       }
                                       return Icon(
                                         BlocklistIconHelper.getIcon(item),
-                                        color: BlocklistIconHelper.getIconColor(item),
+                                        color: BlocklistIconHelper.getIconColor(
+                                          item,
+                                        ),
                                         size: 20,
                                       );
                                     },
