@@ -14,117 +14,138 @@ class FlipUnit extends StatefulWidget {
 
 class _FlipUnitState extends State<FlipUnit>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  String _shown = '';
+  static const _cardColor = Color(0xFF0B1A30);
+  static const _topColor = Color(0xFF132744);
+  static const _bottomColor = Color(0xFF0E1F38);
+
+  late AnimationController _ctrl;
+  String? _prev;
+  bool _animating = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 360),
-    );
-    _shown = widget.value;
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
+    _ctrl.addStatusListener((s) {
+      if (s == AnimationStatus.completed) setState(() { _animating = false; _prev = null; });
+    });
   }
 
   @override
-  void didUpdateWidget(covariant FlipUnit oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value) {
-      _shown = oldWidget.value;
-      _controller.forward(from: 0);
+  void didUpdateWidget(FlipUnit old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value && !_animating) {
+      _prev = old.value;
+      _animating = true;
+      _ctrl.forward(from: 0);
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ctrl.dispose();
     super.dispose();
+  }
+
+  Widget _digit(String d, double fs, Color c) {
+    return Text(d, style: TextStyle(fontSize: fs, fontWeight: FontWeight.w900, color: c, fontFamily: 'monospace'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final w = widget.size * 0.6;
-    final h = widget.size * 0.72;
+    final cw = widget.size * 0.6;
+    final ch = widget.size * 0.72;
+    final half = ch / 2;
+    final fs = widget.size * 0.28;
+    final rad = 7.0;
+
     return SizedBox(
-      width: w,
-      height: h,
+      width: cw,
+      height: ch,
       child: Stack(
         children: [
-          // Bottom half (static — always shows current value)
-          Positioned.fill(
+          // outer card
+          Container(
+            decoration: BoxDecoration(
+              color: _cardColor,
+              borderRadius: BorderRadius.circular(rad),
+              border: Border.all(color: Colors.white12),
+            ),
+          ),
+          // bottom half (static)
+          Positioned(
+            bottom: 0, left: 0, right: 0, height: half,
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0F3460),
-                borderRadius: BorderRadius.circular(8),
+                color: _bottomColor,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(rad)),
               ),
+              alignment: Alignment.center,
+              child: _digit(widget.value, fs, Colors.white38),
             ),
           ),
+          // top half (static)
           Positioned(
-            bottom: 0, left: 0, right: 0, height: h / 2,
+            top: 0, left: 0, right: 0, height: half,
             child: Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFF0F3460),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
+              decoration: BoxDecoration(
+                color: _topColor,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(rad)),
               ),
-              alignment: Alignment.topCenter,
-              padding: EdgeInsets.only(top: h * 0.08),
-              child: Text(
-                widget.value,
-                style: TextStyle(
-                  fontSize: widget.size * 0.32,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white.withValues(alpha: 0.85),
-                  height: 1,
+              alignment: Alignment.center,
+              child: _digit(widget.value, fs, Colors.white),
+            ),
+          ),
+          // flipping card (z-layering via "after" in stack)
+          if (_animating)
+            Positioned(
+              top: 0, left: 0, right: 0, height: half,
+              child: ClipRRect(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(rad)),
+                child: AnimatedBuilder(
+                  animation: _ctrl,
+                  builder: (_, __) {
+                    final p = _ctrl.value;
+                    final phase1 = p <= 0.5;
+                    final angle = (phase1 ? p : 1 - p) * math.pi;
+                    final val = phase1 ? (_prev ?? widget.value) : widget.value;
+                    // phase1 = old digit folding down, phase2 = new digit folding up
+                    final visible = angle < math.pi * 0.95;
+                    return Transform(
+                      alignment: Alignment.bottomCenter,
+                      transform: Matrix4.rotationX(angle.clamp(0, math.pi * 0.99))..setEntry(3, 2, 0.0018),
+                      child: visible
+                          ? Container(
+                              decoration: BoxDecoration(
+                                color: phase1 ? _topColor : _bottomColor,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black45,
+                                    blurRadius: 6,
+                                    offset: Offset(0, -1 * (phase1 ? p : 1 - p) * 4),
+                                  ),
+                                ],
+                              ),
+                              alignment: Alignment.center,
+                              child: _digit(val, fs, Colors.white),
+                            )
+                          : const SizedBox.shrink(),
+                    );
+                  },
                 ),
               ),
             ),
-          ),
-          // Top half with flip animation
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              final p = _controller.value;
-              final isPhase1 = p <= 0.5;
-              final angle = (isPhase1 ? p : 1 - p) * math.pi;
-              final displayVal = isPhase1 ? _shown : widget.value;
-
-              return Positioned(
-                top: 0, left: 0, right: 0, height: h / 2,
-                child: Transform(
-                  alignment: Alignment.bottomCenter,
-                  transform: Matrix4.rotationX(angle)..setEntry(3, 2, 0.001),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF16213E),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                    ),
-                    alignment: Alignment.bottomCenter,
-                    padding: EdgeInsets.only(bottom: h * 0.08),
-                    child: Opacity(
-                      opacity: p < 0.1 ? 1 - p / 0.1 : p > 0.9 ? (1 - p) / 0.1 : 1,
-                      child: Text(
-                        displayVal,
-                        style: TextStyle(
-                          fontSize: widget.size * 0.32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          // Shadow line separator
+          // center hinge
           Positioned(
-            top: h / 2 - 1, left: 2, right: 2,
-            child: Container(height: 2, decoration: BoxDecoration(
-              color: Colors.black38,
-              borderRadius: BorderRadius.circular(1),
-            )),
+            top: half - 1, left: 2, right: 2,
+            child: Container(
+              height: 2,
+              decoration: BoxDecoration(
+                color: Colors.black38,
+                borderRadius: BorderRadius.circular(1),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 2, offset: Offset(0, 1))],
+              ),
+            ),
           ),
         ],
       ),
