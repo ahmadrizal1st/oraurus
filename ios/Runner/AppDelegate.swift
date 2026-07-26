@@ -1,14 +1,16 @@
 import Flutter
 import UIKit
 import FamilyControls
+import ManagedSettings
+import SwiftUI
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
     
     private let CHANNEL = "com.oraurus.app/blocking"
-    private var blockingService: BlockingService?
+    private var blockingService: Any?
     private var eventChannel: FlutterEventChannel?
-    private var eventSink: FlutterEventSink?
+    var eventSink: FlutterEventSink?
     private var pinPollingTimer: Timer?
     
     override func application(
@@ -30,7 +32,9 @@ import FamilyControls
         )
         eventChannel?.setStreamHandler(BlockingEventStreamHandler())
         
-        blockingService = BlockingService.shared
+        if #available(iOS 16.0, *) {
+            blockingService = BlockingService.shared
+        }
         
         channel.setMethodCallHandler { [weak self] (call, result) in
             guard let self = self else { return }
@@ -42,52 +46,69 @@ import FamilyControls
                 let storedAppTokenData = UserDefaults.shared?.array(forKey: "oraurus_app_tokens") as? [Data] ?? []
                 let storedCatTokenData = UserDefaults.shared?.array(forKey: "oraurus_cat_tokens") as? [Data] ?? []
                 
-                self.blockingService?.startBlocking(
-                    applicationTokenDataList: storedAppTokenData,
-                    categoryTokenDataList: storedCatTokenData,
-                    isStrictMode: isStrictMode
-                ) { success in
-                    result(success)
+                if #available(iOS 16.0, *) {
+                    (self.blockingService as? BlockingService)?.startBlocking(
+                        applicationTokenDataList: storedAppTokenData,
+                        categoryTokenDataList: storedCatTokenData,
+                        isStrictMode: isStrictMode
+                    ) { success in
+                        result(success)
+                    }
+                } else {
+                    result(false)
                 }
                 
                 // Start polling for PIN requests from ShieldActionExtension
                 self._startPollingForPinRequest()
                 
             case "stopBlocking":
-                self.blockingService?.stopBlocking()
+                if #available(iOS 16.0, *) {
+                    (self.blockingService as? BlockingService)?.stopBlocking()
+                }
                 self._stopPollingForPinRequest()
                 result(true)
                 
             case "isBlockingActive":
-                result(self.blockingService?.isBlockingActive() ?? false)
+                if #available(iOS 16.0, *) {
+                    result((self.blockingService as? BlockingService)?.isBlockingActive() ?? false)
+                } else {
+                    result(false)
+                }
                 
             case "requestAuthorization":
-                self.blockingService?.requestAuthorization { granted in
-                    result(granted)
+                if #available(iOS 16.0, *) {
+                    (self.blockingService as? BlockingService)?.requestAuthorization { granted in
+                        result(granted)
+                    }
+                } else {
+                    result(false)
                 }
                 
             case "getAuthorizationStatus":
                 if #available(iOS 16.0, *) {
-                    result(self.blockingService?.authorizationStatus.rawValue ?? 0)
+                    result((self.blockingService as? BlockingService)?.authorizationStatus.rawValue ?? 0)
                 } else {
                     result(0)
                 }
                 
             case "setNotificationBlocking":
                 let enabled = (call.arguments as? [String: Any])?["enabled"] as? Bool ?? false
-                // iOS reads blocked tokens from UserDefaults (pre-set via FamilyActivityPicker)
                 let storedAppTokenData = UserDefaults.shared?.array(forKey: "oraurus_app_tokens") as? [Data] ?? []
                 let storedCatTokenData = UserDefaults.shared?.array(forKey: "oraurus_cat_tokens") as? [Data] ?? []
                 
-                self.blockingService?.setNotificationBlocking(
-                    enabled: enabled,
-                    applicationTokenDataList: storedAppTokenData,
-                    categoryTokenDataList: storedCatTokenData
-                )
+                if #available(iOS 16.0, *) {
+                    (self.blockingService as? BlockingService)?.setNotificationBlocking(
+                        enabled: enabled,
+                        applicationTokenDataList: storedAppTokenData,
+                        categoryTokenDataList: storedCatTokenData
+                    )
+                }
                 result(true)
                 
             case "reportBypass":
-                self.blockingService?.reportBypass()
+                if #available(iOS 16.0, *) {
+                    (self.blockingService as? BlockingService)?.reportBypass()
+                }
                 result(true)
                 
             case "requestFamilyActivityPicker":
@@ -114,10 +135,19 @@ import FamilyControls
         completion: @escaping (Bool) -> Void
     ) {
         if #available(iOS 16.0, *) {
-            let picker = FamilyActivityPicker(selection: .constant(Set<ApplicationToken>()))
-            viewController.present(picker, animated: true) {
-                completion(true)
+            let pickerContainer = FamilyActivityPickerContainer { selection in
+                let appTokenDataList = selection.applicationTokens.compactMap { try? JSONEncoder().encode($0) }
+                let catTokenDataList = selection.categoryTokens.compactMap { try? JSONEncoder().encode($0) }
+                UserDefaults.shared?.set(appTokenDataList, forKey: "oraurus_app_tokens")
+                UserDefaults.shared?.set(catTokenDataList, forKey: "oraurus_cat_tokens")
+                UserDefaults.shared?.synchronize()
+                
+                viewController.dismiss(animated: true) {
+                    completion(true)
+                }
             }
+            let host = UIHostingController(rootView: pickerContainer)
+            viewController.present(host, animated: true)
         } else {
             completion(false)
         }
@@ -148,6 +178,29 @@ import FamilyControls
     private func _stopPollingForPinRequest() {
         pinPollingTimer?.invalidate()
         pinPollingTimer = nil
+    }
+}
+
+// MARK: - SwiftUI Picker Container
+
+@available(iOS 16.0, *)
+struct FamilyActivityPickerContainer: View {
+    @State private var selection = FamilyActivitySelection()
+    var onDone: (FamilyActivitySelection) -> Void
+    
+    var body: some View {
+        NavigationView {
+            FamilyActivityPicker(selection: $selection)
+                .navigationTitle("Select Apps to Block")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") {
+                            onDone(selection)
+                        }
+                    }
+                }
+        }
     }
 }
 
