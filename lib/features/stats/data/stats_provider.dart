@@ -5,7 +5,7 @@ import '../../profile/data/user_profile_provider.dart';
 
 final statsProvider = Provider<SessionStats>((ref) {
   final storage = ref.watch(storageServiceProvider);
-  final profile = ref.watch(userProfileProvider);
+  final profile = ref.read(userProfileProvider);
   final logs = storage.getSessionLogs();
   final unlockedIds = storage.getUnlockedBadgeIds();
 

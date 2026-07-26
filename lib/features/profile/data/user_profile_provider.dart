@@ -12,21 +12,7 @@ final userProfileProvider =
 class UserProfileNotifier extends StateNotifier<UserProfile> {
   final StorageService storage;
 
-  UserProfileNotifier(this.storage)
-    : super(
-        const UserProfile(
-          id: 'user_1',
-          name: 'RexFocus',
-          currentXp: 0,
-          currentLevel: 1,
-          stageName: 'Dino Egg',
-          currentStreak: 0,
-          longestStreak: 0,
-          totalFocusMinutes: 0,
-        ),
-      ) {
-    _loadProfile();
-  }
+  UserProfileNotifier(this.storage) : super(storage.getUserProfile());
 
   void _loadProfile() {
     state = storage.getUserProfile();

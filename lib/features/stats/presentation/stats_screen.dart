@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/oraurus_mascot.dart';
@@ -114,15 +114,15 @@ class StatsScreen extends ConsumerWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF7F2E6),
+                                color: Theme.of(context).colorScheme.primaryContainer,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 '${profile.currentXp} / 3,000 XP',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textMuted,
+                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                                 ),
                               ),
                             ),
@@ -138,7 +138,7 @@ class StatsScreen extends ConsumerWidget {
                       child: LinearProgressIndicator(
                         value: profile.currentXp / 3000,
                         minHeight: 12,
-                        backgroundColor: const Color(0xFFEFEBE0),
+                        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           AppColors.warmAmber,
                         ),
@@ -265,7 +265,7 @@ class StatsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: 6),
                             const Icon(
-                              LucideIcons.flame,
+                              AppIcons.flame,
                               color: AppColors.warmAmber,
                               size: 22,
                             ),
@@ -313,12 +313,12 @@ class StatsScreen extends ConsumerWidget {
                             color: isFuture
                                 ? Colors.transparent
                                 : (isEgg
-                                      ? const Color(0xFFFFF9E6)
-                                      : AppColors.sageGreen),
+                                      ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.8)
+                                      : Theme.of(context).colorScheme.primaryContainer),
                             borderRadius: BorderRadius.circular(12),
                             border: isFuture
                                 ? Border.all(
-                                    color: const Color(0xFFDCD7C9),
+                                    color: Theme.of(context).dividerColor,
                                     style: BorderStyle.solid,
                                   )
                                 : null,
@@ -392,7 +392,7 @@ class StatsScreen extends ConsumerWidget {
                               ),
                             ),
                             Icon(
-                              LucideIcons.chevronRight,
+                              AppIcons.chevronRight,
                               color: AppColors.warmAmber,
                               size: 18,
                             ),
@@ -411,10 +411,10 @@ class StatsScreen extends ConsumerWidget {
                               width: 105,
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFF9EE),
+                                color: Theme.of(context).colorScheme.primaryContainer,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: const Color(0xFFF2EAD8),
+                                  color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Column(
@@ -429,11 +429,11 @@ class StatsScreen extends ConsumerWidget {
                                             Container(
                                               padding: const EdgeInsets.all(10),
                                               decoration: BoxDecoration(
-                                                color: AppColors.sageGreen,
+                                                color: Theme.of(context).colorScheme.primaryContainer,
                                                 shape: BoxShape.circle,
                                               ),
                                               child: Icon(
-                                                LucideIcons.award,
+                                                AppIcons.award,
                                                 color: Theme.of(
                                                   context,
                                                 ).colorScheme.primary,
@@ -517,7 +517,7 @@ class StatsScreen extends ConsumerWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.0),
       child: Icon(
-        LucideIcons.chevronRight,
+        AppIcons.chevronRight,
         color: AppColors.warmAmber,
         size: 20,
       ),

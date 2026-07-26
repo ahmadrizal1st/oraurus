@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'core/utils/app_icons.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/services/storage_service.dart';
@@ -29,14 +29,17 @@ void main() async {
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
-final router = GoRouter(
+final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/',
   routes: [
     ShellRoute(
       navigatorKey: _shellNavigatorKey,
       builder: (context, state, child) {
-        return MainNavigationShell(child: child);
+        return MainNavigationShell(
+          currentPath: state.uri.path,
+          child: child,
+        );
       },
       routes: [
         GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
@@ -66,29 +69,35 @@ class OraurusApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(userProfileProvider);
+    final isDarkMode = ref.watch(
+      userProfileProvider.select((p) => p.isDarkMode),
+    );
 
     return MaterialApp.router(
       title: 'Oraurus - Anti-Distraction Blocker',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: profile.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      routerConfig: router,
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      routerConfig: appRouter,
     );
   }
 }
 
 class MainNavigationShell extends StatelessWidget {
   final Widget child;
+  final String currentPath;
 
-  const MainNavigationShell({super.key, required this.child});
+  const MainNavigationShell({
+    super.key,
+    required this.child,
+    required this.currentPath,
+  });
 
-  int _calculateSelectedIndex(BuildContext context) {
-    final String location = GoRouterState.of(context).uri.path;
-    if (location.startsWith('/focus')) return 1;
-    if (location.startsWith('/stats')) return 2;
-    if (location.startsWith('/profile')) return 3;
+  int _calculateSelectedIndex() {
+    if (currentPath.startsWith('/focus')) return 1;
+    if (currentPath.startsWith('/stats')) return 2;
+    if (currentPath.startsWith('/profile')) return 3;
     return 0;
   }
 
@@ -111,7 +120,7 @@ class MainNavigationShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedIndex = _calculateSelectedIndex(context);
+    final selectedIndex = _calculateSelectedIndex();
     final isFocusPage = selectedIndex == 1;
 
     return Scaffold(
@@ -144,7 +153,9 @@ class MainNavigationShell extends StatelessWidget {
               border: Border.all(
                 color: isFocusPage
                     ? Colors.white.withValues(alpha: 0.15)
-                    : const Color(0xFFF0ECE1),
+                    : Theme.of(
+                        context,
+                      ).dividerColor.withValues(alpha: 0.2),
                 width: 1.5,
               ),
             ),
@@ -152,25 +163,25 @@ class MainNavigationShell extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _NavItem(
-                  icon: LucideIcons.home,
+                  icon: AppIcons.home,
                   label: 'Home',
                   isSelected: selectedIndex == 0,
                   onTap: () => _onItemTapped(0, context),
                 ),
                 _NavItem(
-                  icon: LucideIcons.target,
+                  icon: AppIcons.target,
                   label: 'Focus',
                   isSelected: selectedIndex == 1,
                   onTap: () => _onItemTapped(1, context),
                 ),
                 _NavItem(
-                  icon: LucideIcons.barChart2,
+                  icon: AppIcons.barChart2,
                   label: 'Stats',
                   isSelected: selectedIndex == 2,
                   onTap: () => _onItemTapped(2, context),
                 ),
                 _NavItem(
-                  icon: LucideIcons.user,
+                  icon: AppIcons.user,
                   label: 'Profile',
                   isSelected: selectedIndex == 3,
                   onTap: () => _onItemTapped(3, context),

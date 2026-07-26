@@ -33,17 +33,21 @@ class FocusSessionNotifier extends StateNotifier<FocusSession> {
       );
 
   void setDurationMinutes(int minutes) {
-    if (state.status == SessionStatus.idle) {
+    if (state.status != SessionStatus.running) {
       state = state.copyWith(
         targetDurationSeconds: minutes * 60,
         elapsedSeconds: 0,
+        status: SessionStatus.idle,
       );
     }
   }
 
   void toggleStrictMode(bool value) {
-    if (state.status == SessionStatus.idle) {
-      state = state.copyWith(isStrictMode: value);
+    if (state.status != SessionStatus.running) {
+      state = state.copyWith(
+        isStrictMode: value,
+        status: SessionStatus.idle,
+      );
     }
   }
 
@@ -83,8 +87,14 @@ class FocusSessionNotifier extends StateNotifier<FocusSession> {
   Future<void> endSessionOverride() async {
     _timer?.cancel();
     await _blockingService.stopBlocking();
+
+    int durationMin = (state.elapsedSeconds / 60).round();
+    if (durationMin < 1 && state.elapsedSeconds > 10) durationMin = 1;
+    int earnedXp = durationMin * 10;
+
     state = state.copyWith(
       status: SessionStatus.cancelled,
+      xpEarned: earnedXp,
       endTime: DateTime.now(),
     );
   }
@@ -94,7 +104,7 @@ class FocusSessionNotifier extends StateNotifier<FocusSession> {
     await _blockingService.stopBlocking();
 
     int durationMin = (state.targetDurationSeconds / 60).round();
-    int earnedXp = durationMin * 10; // 10 XP per minute focused
+    int earnedXp = durationMin * 10;
 
     state = state.copyWith(
       status: SessionStatus.completed,
@@ -102,39 +112,48 @@ class FocusSessionNotifier extends StateNotifier<FocusSession> {
       xpEarned: earnedXp,
       endTime: DateTime.now(),
     );
+  }
 
-    final storage = _ref.read(storageServiceProvider);
-    final now = DateTime.now();
+  Future<void> finishAndResetSession({required bool saveLog}) async {
+    _timer?.cancel();
+    await _blockingService.stopBlocking();
 
-    // 1. Record session log in local database
-    final log = FocusSessionLog(
-      id: now.millisecondsSinceEpoch.toString(),
-      timestamp: now,
-      durationMinutes: durationMin,
-      isStrictMode: state.isStrictMode,
-      xpEarned: earnedXp,
-      isCompleted: true,
-    );
-    await storage.addSessionLog(log);
+    if (saveLog && state.elapsedSeconds > 10) {
+      int durationMin = (state.elapsedSeconds / 60).round();
+      if (durationMin < 1) durationMin = 1;
+      int earnedXp = durationMin * 10;
 
-    // 2. Dynamically award XP & update streak/totals in user profile
-    await _ref
-        .read(userProfileProvider.notifier)
-        .addSessionResult(
-          xpEarned: earnedXp,
-          focusMinutes: durationMin,
-          sessionTime: now,
-        );
+      final storage = _ref.read(storageServiceProvider);
+      final now = DateTime.now();
+
+      final log = FocusSessionLog(
+        id: now.millisecondsSinceEpoch.toString(),
+        timestamp: now,
+        durationMinutes: durationMin,
+        isStrictMode: state.isStrictMode,
+        xpEarned: earnedXp,
+        isCompleted: state.status == SessionStatus.completed,
+      );
+      await storage.addSessionLog(log);
+
+      await _ref.read(userProfileProvider.notifier).addSessionResult(
+        xpEarned: earnedXp,
+        focusMinutes: durationMin,
+        sessionTime: now,
+      );
+    }
+
+    resetSession();
   }
 
   void resetSession() {
     _timer?.cancel();
     state = FocusSession(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      targetDurationSeconds: 1500,
+      targetDurationSeconds: state.targetDurationSeconds > 0 ? state.targetDurationSeconds : 1500,
       elapsedSeconds: 0,
       status: SessionStatus.idle,
-      isStrictMode: true,
+      isStrictMode: state.isStrictMode,
     );
   }
 

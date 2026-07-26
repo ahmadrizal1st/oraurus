@@ -17,13 +17,7 @@ final blockListProvider =
 class BlockListNotifier extends StateNotifier<List<BlockedItem>> {
   final StorageService _storage;
 
-  BlockListNotifier(this._storage) : super([]) {
-    _loadItems();
-  }
-
-  void _loadItems() {
-    state = _storage.getBlockedItems();
-  }
+  BlockListNotifier(this._storage) : super(_storage.getBlockedItems());
 
   Future<void> toggleItem(String id) async {
     state = [

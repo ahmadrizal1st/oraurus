@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/pin_dialog.dart';
@@ -41,7 +41,7 @@ class FocusSessionScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.forestGreen,
         elevation: 0,
-        leading: const Icon(LucideIcons.shield, color: Colors.white, size: 24),
+        leading: const Icon(AppIcons.shield, color: Colors.white, size: 24),
         title: const Text(
           'Ora Peduli Mode',
           style: TextStyle(
@@ -63,7 +63,7 @@ class FocusSessionScreen extends ConsumerWidget {
             child: Row(
               children: [
                 Icon(
-                  session.isStrictMode ? LucideIcons.lock : LucideIcons.unlock,
+                  session.isStrictMode ? AppIcons.lock : AppIcons.unlock,
                   color: AppColors.warmAmber,
                   size: 14,
                 ),
@@ -83,84 +83,87 @@ class FocusSessionScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.only(top: 10, bottom: 90),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
 
-            // Mascot & Circular Timer Stack
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                // Mascot Sitting on top of Timer Ring
-                Positioned(
-                  top: 0,
-                  child: Image.asset(
-                    'assets/illustrations/babydino-focus.png',
-                    width: 120,
-                    height: 120,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                Container(
-                  margin: const EdgeInsets.only(top: 80),
-                  width: 250,
-                  height: 250,
-                  child: CustomPaint(
-                    painter: TimerRingPainter(
-                      progress: isRunning ? progressRatio : 0.7,
+              // Mascot & Circular Timer Stack
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Mascot Sitting on top of Timer Ring
+                  Positioned(
+                    top: 0,
+                    child: Image.asset(
+                      'assets/illustrations/babydino-focus.png',
+                      width: 120,
+                      height: 120,
+                      fit: BoxFit.contain,
                     ),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 30),
-                          const Text(
-                            'Focus Time',
-                            style: TextStyle(
-                              color: Color(0xFFA8C6BD),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _formatTime(remainingSecs),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 52,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              Icon(
-                                LucideIcons.leaf,
+                  ),
+                  Container(
+                    margin: const EdgeInsets.only(top: 80),
+                    width: 240,
+                    height: 240,
+                    child: CustomPaint(
+                      painter: TimerRingPainter(
+                        progress: isRunning ? progressRatio : 0.0,
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SizedBox(height: 30),
+                            const Text(
+                              'Focus Time',
+                              style: TextStyle(
                                 color: Color(0xFFA8C6BD),
-                                size: 14,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                               ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Stay focused',
-                                style: TextStyle(
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              _formatTime(remainingSecs),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 52,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: const [
+                                Icon(
+                                  AppIcons.leaf,
                                   color: Color(0xFFA8C6BD),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
+                                  size: 14,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
+                                SizedBox(width: 4),
+                                Text(
+                                  'Stay focused',
+                                  style: TextStyle(
+                                    color: Color(0xFFA8C6BD),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
 
-            const Spacer(),
+              const SizedBox(height: 20),
 
             // Status Banner Title & Description
             Text(
@@ -210,7 +213,7 @@ class FocusSessionScreen extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: const [
                     Icon(
-                      LucideIcons.shield,
+                      AppIcons.shield,
                       color: AppColors.warmAmber,
                       size: 18,
                     ),
@@ -233,43 +236,96 @@ class FocusSessionScreen extends ConsumerWidget {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [15, 25, 45, 60].map((mins) {
-                    final isSelected =
-                        session.targetDurationSeconds == mins * 60;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                      child: GestureDetector(
-                        onTap: () => sessionNotifier.setDurationMinutes(mins),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.warmAmber
-                                : Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
+                  children: [
+                    ...[15, 25, 45, 60].map((mins) {
+                      final isSelected =
+                          session.targetDurationSeconds == mins * 60;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        child: GestureDetector(
+                          onTap: () => sessionNotifier.setDurationMinutes(mins),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
                               color: isSelected
                                   ? AppColors.warmAmber
-                                  : Colors.white30,
-                              width: 1.5,
+                                  : Colors.white.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.warmAmber
+                                    : Colors.white30,
+                                width: 1.5,
+                              ),
                             ),
-                          ),
-                          child: Text(
-                            '${mins}m',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                            child: Text(
+                              '${mins}m',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }).toList(),
+                      );
+                    }),
+                    // Custom Duration Chip
+                    Builder(
+                      builder: (context) {
+                        final currentMins = session.targetDurationSeconds ~/ 60;
+                        final isCustomSelected = ![15, 25, 45, 60].contains(currentMins);
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: GestureDetector(
+                            onTap: () => _showCustomDurationDialog(context, ref, currentMins),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isCustomSelected
+                                    ? AppColors.warmAmber
+                                    : Colors.white.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: isCustomSelected
+                                      ? AppColors.warmAmber
+                                      : Colors.white30,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    AppIcons.plus,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isCustomSelected ? '${currentMins}m' : 'Custom',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 10),
@@ -293,6 +349,104 @@ class FocusSessionScreen extends ConsumerWidget {
             ],
 
             const SizedBox(height: 24),
+
+            // End Session Result Card (Simpan atau Buang)
+            if (session.status == SessionStatus.completed ||
+                session.status == SessionStatus.cancelled) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.warmAmber.withValues(alpha: 0.4),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            session.status == SessionStatus.completed
+                                ? AppIcons.award
+                                : AppIcons.clock,
+                            color: AppColors.warmAmber,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            session.status == SessionStatus.completed
+                                ? 'Sesi Selesai! 🎉'
+                                : 'Sesi Dihentikan',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Waktu fokus: ${session.elapsedSeconds ~/ 60}m ${session.elapsedSeconds % 60}s  •  XP: +${session.xpEarned} XP',
+                        style: const TextStyle(
+                          color: Color(0xFFA8C6BD),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white70,
+                                side: const BorderSide(color: Colors.white30),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              onPressed: () => sessionNotifier.finishAndResetSession(
+                                saveLog: false,
+                              ),
+                              child: const Text('Buang Sesi'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.warmAmber,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              onPressed: () => sessionNotifier.finishAndResetSession(
+                                saveLog: true,
+                              ),
+                              child: const Text(
+                                'Simpan & Reset',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
 
             // Action Button (Start / End Session)
             Padding(
@@ -322,7 +476,7 @@ class FocusSessionScreen extends ConsumerWidget {
                     }
                   },
                   icon: Icon(
-                    isIdle ? LucideIcons.play : LucideIcons.lock,
+                    isIdle ? AppIcons.play : AppIcons.lock,
                     color: isRunning && session.isStrictMode
                         ? Colors.white38
                         : Colors.white,
@@ -354,20 +508,109 @@ class FocusSessionScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Icon(LucideIcons.lock, color: Colors.white38, size: 12),
+                  Icon(AppIcons.lock, color: Colors.white38, size: 12),
                   SizedBox(width: 4),
                   Text(
                     'Unavailable in Strict Mode (PIN required)',
                     style: TextStyle(color: Colors.white38, fontSize: 12),
                   ),
                 ],
-              ),
-            ],
-
-            const SizedBox(height: 80),
+            const SizedBox(height: 16),
           ],
         ),
       ),
+    );
+  }
+
+  void _showCustomDurationDialog(
+      BuildContext context, WidgetRef ref, int currentMinutes) {
+    final controller = TextEditingController(text: currentMinutes.toString());
+    showDialog(
+      context: context,
+      useRootNavigator: true,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF10281F),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Colors.white24),
+          ),
+          title: const Text(
+            'Atur Menit Manual',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Masukkan durasi fokus yang Anda inginkan (1 - 720 menit):',
+                style: TextStyle(color: Color(0xFFA8C6BD), fontSize: 13),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                autofocus: true,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+                decoration: InputDecoration(
+                  suffixText: 'menit',
+                  suffixStyle: const TextStyle(
+                    color: AppColors.warmAmber,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  filled: true,
+                  fillColor: Colors.black.withValues(alpha: 0.3),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Colors.white30),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.warmAmber,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child:
+                  const Text('Batal', style: TextStyle(color: Colors.white60)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.warmAmber,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () {
+                final mins = int.tryParse(controller.text.trim());
+                if (mins != null && mins > 0 && mins <= 720) {
+                  ref
+                      .read(focusSessionProvider.notifier)
+                      .setDurationMinutes(mins);
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text(
+                'Simpan Durasi',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/oraurus_mascot.dart';
@@ -26,7 +26,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, size: 24),
+          icon: const Icon(AppIcons.arrowLeft, size: 24),
           onPressed: () {
             context.go('/');
           },
@@ -35,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.settings, size: 24),
+            icon: const Icon(AppIcons.settings, size: 24),
             onPressed: () => _showSettingsModal(context),
           ),
           const SizedBox(width: 8),
@@ -56,8 +56,11 @@ class ProfileScreen extends ConsumerWidget {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFF7F2E6),
-                border: Border.all(color: Colors.white, width: 4),
+                color: Theme.of(context).colorScheme.primaryContainer,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 4,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Theme.of(
@@ -120,7 +123,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 4),
                       const Icon(
-                        LucideIcons.award,
+                        AppIcons.award,
                         color: Colors.white,
                         size: 14,
                       ),
@@ -161,7 +164,7 @@ class ProfileScreen extends ConsumerWidget {
                       ? 1.0
                       : profile.currentXp / 3000,
                   minHeight: 8,
-                  backgroundColor: const Color(0xFFEFEBE0),
+                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                   valueColor: const AlwaysStoppedAnimation<Color>(
                     AppColors.warmAmber,
                   ),
@@ -177,7 +180,7 @@ class ProfileScreen extends ConsumerWidget {
                 Expanded(
                   child: _buildSummaryCard(
                     context: context,
-                    icon: LucideIcons.clock,
+                    icon: AppIcons.clock,
                     title: 'Total Focus',
                     value:
                         '${profile.totalFocusMinutes ~/ 60}h ${profile.totalFocusMinutes % 60}m',
@@ -188,7 +191,7 @@ class ProfileScreen extends ConsumerWidget {
                 Expanded(
                   child: _buildSummaryCard(
                     context: context,
-                    icon: LucideIcons.flame,
+                    icon: AppIcons.flame,
                     title: 'Current Streak',
                     value: '${profile.currentStreak} days',
                     subtitle: 'Keep it up!',
@@ -198,7 +201,7 @@ class ProfileScreen extends ConsumerWidget {
                 Expanded(
                   child: _buildSummaryCard(
                     context: context,
-                    icon: LucideIcons.zap,
+                    icon: AppIcons.zap,
                     title: 'Fosil XP',
                     value: '${profile.currentXp}',
                     subtitle: 'Total',
@@ -214,38 +217,63 @@ class ProfileScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   _buildMenuItem(
-                    icon: LucideIcons.shield,
+                    context: context,
+                    icon: AppIcons.shield,
                     title: 'Edit Block List',
                     subtitle: 'Manage your blocked apps & sites',
                     onTap: () => context.push('/blocklist'),
                   ),
-                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  Divider(
+                    height: 1,
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.2),
+                  ),
                   _buildMenuItem(
-                    icon: LucideIcons.bell,
+                    context: context,
+                    icon: AppIcons.bell,
                     title: 'Notification Preferences',
                     subtitle: profile.notificationBlockingEnabled
                         ? 'Notification blocking active'
                         : 'Notifications unblocked',
                     onTap: () => _showNotificationModal(context, ref),
                   ),
-                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  Divider(
+                    height: 1,
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.2),
+                  ),
                   _buildMenuItem(
-                    icon: LucideIcons.arrowUpRight,
+                    context: context,
+                    icon: AppIcons.arrowUpRight,
                     title: 'Export / Import Data',
                     subtitle: 'Backup or restore your data (offline)',
                     onTap: () => _showExportImportModal(context, ref),
                   ),
-                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  Divider(
+                    height: 1,
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.2),
+                  ),
                   _buildMenuItem(
-                    icon: LucideIcons.lock,
+                    context: context,
+                    icon: AppIcons.lock,
                     title: 'Strict Mode Security PIN',
                     subtitle:
                         'PIN: ${profile.pin.replaceAll(RegExp(r'.'), '*')}',
                     onTap: () => _showChangePinModal(context, ref, profile.pin),
                   ),
-                  const Divider(height: 1, color: Color(0xFFF0ECE1)),
+                  Divider(
+                    height: 1,
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.2),
+                  ),
                   _buildMenuItem(
-                    icon: LucideIcons.helpCircle,
+                    context: context,
+                    icon: AppIcons.helpCircle,
                     title: 'Help / Support',
                     subtitle: 'Get help and contact support',
                     onTap: () => _showHelpModal(context),
@@ -263,7 +291,7 @@ class ProfileScreen extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _showExportImportModal(context, ref),
                 icon: const Icon(
-                  LucideIcons.download,
+                  AppIcons.download,
                   color: Colors.white,
                   size: 22,
                 ),
@@ -289,7 +317,7 @@ class ProfileScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: const [
-                Icon(LucideIcons.lock, color: AppColors.textMuted, size: 14),
+                Icon(AppIcons.lock, color: AppColors.textMuted, size: 14),
                 SizedBox(width: 4),
                 Text(
                   '100% offline. Your data stays on your device.',
@@ -321,17 +349,24 @@ class ProfileScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFEFEBE0), width: 1.5),
+        border: Border.all(
+          color: Theme.of(context).dividerColor.withValues(alpha: 0.2),
+          width: 1.5,
+        ),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.sageGreen,
+              color: Theme.of(context).colorScheme.primaryContainer,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.forestGreen, size: 20),
+            child: Icon(
+              icon,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              size: 20,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -362,6 +397,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildMenuItem({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -372,10 +408,14 @@ class ProfileScreen extends ConsumerWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.sageGreen,
+          color: Theme.of(context).colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: AppColors.forestGreen, size: 22),
+        child: Icon(
+          icon,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+          size: 22,
+        ),
       ),
       title: Text(
         title,
@@ -386,7 +426,7 @@ class ProfileScreen extends ConsumerWidget {
         style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
       ),
       trailing: const Icon(
-        LucideIcons.chevronRight,
+        AppIcons.chevronRight,
         color: AppColors.textMuted,
       ),
     );
@@ -410,7 +450,7 @@ class ProfileScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(
-                    LucideIcons.settings,
+                    AppIcons.settings,
                     color: AppColors.warmAmber,
                     size: 36,
                   ),
@@ -422,7 +462,7 @@ class ProfileScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   SwitchListTile(
                     secondary: Icon(
-                      profile.isDarkMode ? LucideIcons.moon : LucideIcons.sun,
+                      profile.isDarkMode ? AppIcons.moon : AppIcons.sun,
                     ),
                     title: const Text('Theme Mode'),
                     subtitle: Text(
@@ -441,8 +481,8 @@ class ProfileScreen extends ConsumerWidget {
                   SwitchListTile(
                     secondary: Icon(
                       profile.soundEnabled
-                          ? LucideIcons.volume2
-                          : LucideIcons.volumeX,
+                          ? AppIcons.volume2
+                          : AppIcons.volumeX,
                     ),
                     title: const Text('Sound & Haptics'),
                     subtitle: Text(
@@ -478,7 +518,7 @@ class ProfileScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                LucideIcons.helpCircle,
+                AppIcons.helpCircle,
                 color: AppColors.forestGreen,
                 size: 36,
               ),
@@ -551,7 +591,7 @@ class ProfileScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(
-                    LucideIcons.bellRing,
+                    AppIcons.bellRing,
                     color: AppColors.forestGreen,
                     size: 40,
                   ),
@@ -599,7 +639,7 @@ class ProfileScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                LucideIcons.folderSync,
+                AppIcons.folderSync,
                 color: AppColors.forestGreen,
                 size: 40,
               ),
@@ -632,7 +672,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     );
                   },
-                  icon: const Icon(LucideIcons.download),
+                  icon: const Icon(AppIcons.download),
                   label: const Text('Export JSON File'),
                 ),
               ),
@@ -648,7 +688,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     );
                   },
-                  icon: const Icon(LucideIcons.upload),
+                  icon: const Icon(AppIcons.upload),
                   label: const Text('Import Backup File'),
                 ),
               ),

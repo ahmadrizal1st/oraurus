@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/blocklist_icon_helper.dart';
 import '../data/blocklist_provider.dart';
 import '../domain/blocked_item.dart';
 
@@ -34,9 +35,9 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(
-              LucideIcons.plus,
-              color: AppColors.forestGreen,
+            icon: Icon(
+              AppIcons.plus,
+              color: Theme.of(context).colorScheme.primary,
               size: 24,
             ),
             onPressed: () => _showAddDialog(context),
@@ -118,15 +119,33 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                           leading: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.sageGreen,
+                              color: BlocklistIconHelper.getIconColor(
+                                item,
+                              ).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: Icon(
-                              item.isApp
-                                  ? LucideIcons.layoutGrid
-                                  : LucideIcons.globe,
-                              color: AppColors.forestGreen,
-                              size: 24,
+                            child: Builder(
+                              builder: (context) {
+                                final assetPath = BlocklistIconHelper.getAssetPath(item);
+                                if (assetPath != null) {
+                                  return Image.asset(
+                                    assetPath,
+                                    width: 24,
+                                    height: 24,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (context, error, stackTrace) => Icon(
+                                      BlocklistIconHelper.getIcon(item),
+                                      color: BlocklistIconHelper.getIconColor(item),
+                                      size: 24,
+                                    ),
+                                  );
+                                }
+                                return Icon(
+                                  BlocklistIconHelper.getIcon(item),
+                                  color: BlocklistIconHelper.getIconColor(item),
+                                  size: 24,
+                                );
+                              },
                             ),
                           ),
                           title: Text(
@@ -159,7 +178,7 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                               ),
                               IconButton(
                                 icon: const Icon(
-                                  LucideIcons.trash2,
+                                  AppIcons.trash2,
                                   color: AppColors.textMuted,
                                   size: 20,
                                 ),
@@ -181,7 +200,7 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddDialog(context),
         backgroundColor: AppColors.warmAmber,
-        icon: const Icon(LucideIcons.plus, color: Colors.white),
+        icon: const Icon(AppIcons.plus, color: Colors.white),
         label: const Text(
           'Add Blocked Item',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -192,12 +211,24 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
 
   Widget _buildFilterChip(String label, int index) {
     final isSelected = _selectedFilter == index;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.forestGreen,
+      selectedColor: isDark ? AppColors.warmAmber : AppColors.forestGreen,
+      backgroundColor: isDark ? const Color(0xFF10281F) : AppColors.sageGreen,
+      showCheckmark: false,
+      side: BorderSide(
+        color: isSelected
+            ? (isDark ? AppColors.warmAmber : AppColors.forestGreen)
+            : (isDark ? const Color(0xFF1B3D30) : const Color(0xFFEFEBE0)),
+        width: 1.2,
+      ),
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : null,
+        color: isSelected
+            ? (isDark ? AppColors.forestGreenDark : Colors.white)
+            : (isDark ? Colors.white70 : AppColors.textDark),
         fontWeight: FontWeight.bold,
         fontSize: 13,
       ),
@@ -231,64 +262,129 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                 name: 'Instagram',
                 domain: 'com.instagram.android',
                 isApp: true,
-                icon: LucideIcons.camera,
+                assetPath: 'assets/applications/instagram.png',
+                icon: AppIcons.camera,
                 color: const Color(0xFFE4405F),
               ),
               (
                 name: 'YouTube',
                 domain: 'com.google.android.youtube',
                 isApp: true,
-                icon: LucideIcons.video,
+                assetPath: 'assets/applications/youtube.png',
+                icon: AppIcons.video,
                 color: const Color(0xFFFF0000),
               ),
               (
                 name: 'TikTok',
                 domain: 'com.zhiliaoapp.musically',
                 isApp: true,
-                icon: LucideIcons.film,
+                assetPath: 'assets/applications/tiktok.png',
+                icon: AppIcons.film,
                 color: const Color(0xFF000000),
               ),
               (
                 name: 'X / Twitter',
                 domain: 'twitter.com',
                 isApp: false,
-                icon: LucideIcons.atSign,
+                assetPath: 'assets/applications/twitter.png',
+                icon: AppIcons.atSign,
                 color: const Color(0xFF1DA1F2),
               ),
               (
                 name: 'Facebook',
                 domain: 'com.facebook.katana',
                 isApp: true,
-                icon: LucideIcons.share2,
+                assetPath: 'assets/applications/facebook.png',
+                icon: AppIcons.share2,
                 color: const Color(0xFF1877F2),
               ),
               (
                 name: 'Netflix',
                 domain: 'com.netflix.mediaclient',
                 isApp: true,
-                icon: LucideIcons.tv,
+                assetPath: 'assets/applications/netflix.png',
+                icon: AppIcons.tv,
                 color: const Color(0xFFE50914),
               ),
               (
                 name: 'Reddit',
                 domain: 'com.reddit.frontpage',
                 isApp: true,
-                icon: LucideIcons.messageCircle,
+                assetPath: 'assets/applications/reddit.png',
+                icon: AppIcons.messageCircle,
                 color: const Color(0xFFFF4500),
               ),
               (
-                name: 'WhatsApp',
-                domain: 'com.whatsapp',
+                name: 'Snapchat',
+                domain: 'com.snapchat.android',
                 isApp: true,
-                icon: LucideIcons.phoneCall,
-                color: const Color(0xFF25D366),
+                assetPath: 'assets/applications/snapchat.png',
+                icon: AppIcons.camera,
+                color: const Color(0xFFFFFC00),
               ),
               (
-                name: 'Mobile Games',
+                name: 'Discord',
+                domain: 'com.discord',
+                isApp: true,
+                assetPath: 'assets/applications/discord.png',
+                icon: AppIcons.messageSquare,
+                color: const Color(0xFF5865F2),
+              ),
+              (
+                name: 'Shopee',
+                domain: 'com.shopee.id',
+                isApp: true,
+                assetPath: 'assets/applications/shopee.png',
+                icon: AppIcons.award,
+                color: const Color(0xFFEE4D2D),
+              ),
+              (
+                name: 'Tokopedia',
+                domain: 'com.tokopedia.tkpd',
+                isApp: true,
+                assetPath: 'assets/applications/tokopedia.png',
+                icon: AppIcons.leaf,
+                color: const Color(0xFF42B549),
+              ),
+              (
+                name: 'Mobile Legends',
                 domain: 'com.mobile.legends',
                 isApp: true,
-                icon: LucideIcons.gamepad2,
+                assetPath: 'assets/applications/mobile_legends.png',
+                icon: AppIcons.gamepad2,
                 color: const Color(0xFF8E44AD),
+              ),
+              (
+                name: 'PUBG Mobile',
+                domain: 'com.tencent.ig',
+                isApp: true,
+                assetPath: 'assets/applications/pubg_mobile.png',
+                icon: AppIcons.target,
+                color: const Color(0xFFF39C12),
+              ),
+              (
+                name: 'Free Fire',
+                domain: 'com.dts.freefireth',
+                isApp: true,
+                assetPath: 'assets/applications/free_fire.png',
+                icon: AppIcons.flame,
+                color: const Color(0xFFE74C3C),
+              ),
+              (
+                name: 'Roblox',
+                domain: 'com.roblox.client',
+                isApp: true,
+                assetPath: 'assets/applications/roblox.png',
+                icon: AppIcons.gamepad2,
+                color: const Color(0xFFBDC3C7),
+              ),
+              (
+                name: 'Genshin Impact',
+                domain: 'com.miHoYo.GenshinImpact',
+                isApp: true,
+                assetPath: 'assets/applications/genshin_impact.png',
+                icon: AppIcons.globe,
+                color: const Color(0xFF3498DB),
               ),
             ];
 
@@ -315,7 +411,7 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(LucideIcons.x),
+                        icon: const Icon(AppIcons.x),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -353,10 +449,17 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                                   color: preset.color.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: Icon(
-                                  preset.icon,
-                                  color: preset.color,
-                                  size: 24,
+                                child: Image.asset(
+                                  preset.assetPath,
+                                  width: 24,
+                                  height: 24,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Icon(
+                                    preset.icon,
+                                    color: preset.color,
+                                    size: 24,
+                                  ),
                                 ),
                               ),
                               title: Text(
@@ -376,10 +479,10 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                               trailing: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isAlreadyAdded
-                                      ? AppColors.sageGreen
-                                      : AppColors.forestGreen,
+                                      ? Theme.of(context).colorScheme.primaryContainer
+                                      : Theme.of(context).colorScheme.primary,
                                   foregroundColor: isAlreadyAdded
-                                      ? AppColors.forestGreen
+                                      ? Theme.of(context).colorScheme.onPrimaryContainer
                                       : Colors.white,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
@@ -415,22 +518,28 @@ class _BlockListScreenState extends ConsumerState<BlockListScreen> {
                     ),
                     const SizedBox(height: 10),
                     Center(
-                      child: TextButton.icon(
-                        icon: const Icon(
-                          LucideIcons.plusCircle,
-                          color: AppColors.forestGreen,
-                        ),
-                        label: const Text(
-                          'Tambah Website Custom / URL Lain',
-                          style: TextStyle(
-                            color: AppColors.forestGreen,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        onPressed: () {
-                          setSheetState(() {
-                            showCustomForm = true;
-                          });
+                      child: Builder(
+                        builder: (ctx) {
+                          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+                          final accentColor = isDark ? AppColors.warmAmber : AppColors.forestGreen;
+                          return TextButton.icon(
+                            icon: Icon(
+                              AppIcons.plusCircle,
+                              color: accentColor,
+                            ),
+                            label: Text(
+                              'Tambah Website Custom / URL Lain',
+                              style: TextStyle(
+                                color: accentColor,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            onPressed: () {
+                              setSheetState(() {
+                                showCustomForm = true;
+                              });
+                            },
+                          );
                         },
                       ),
                     ),

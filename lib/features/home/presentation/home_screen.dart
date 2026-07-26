@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/blocklist_icon_helper.dart';
 import '../../blocklist/data/blocklist_provider.dart';
 import '../../profile/data/user_profile_provider.dart';
 import '../../focus_session/data/focus_session_provider.dart';
@@ -70,7 +71,7 @@ class HomeScreen extends ConsumerWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.bell, size: 24),
+            icon: const Icon(AppIcons.bell, size: 24),
             onPressed: () {
               _showNotificationModal(context);
             },
@@ -82,7 +83,7 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.only(
           left: 20,
           right: 20,
-          top: 10,
+          top: 18,
           bottom: 90,
         ),
         child: Column(
@@ -99,22 +100,33 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: 10),
                       RichText(
                         text: TextSpan(
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).textTheme.bodyLarge?.color ??
+                                AppColors.textDark,
+                          ),
                           children: [
-                            const TextSpan(
+                            TextSpan(
                               text: 'Hey there! 👋\n',
                               style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.bold,
-
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge?.color,
                                 height: 1.2,
                               ),
                             ),
-                            const TextSpan(
+                            TextSpan(
                               text: 'Stay focused,\nbe ',
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge?.color,
                                 height: 1.2,
                               ),
                             ),
@@ -156,8 +168,8 @@ class HomeScreen extends ConsumerWidget {
                 },
                 icon: Icon(
                   session.status == SessionStatus.running
-                      ? LucideIcons.pauseCircle
-                      : LucideIcons.play,
+                      ? AppIcons.pauseCircle
+                      : AppIcons.play,
                   size: 24,
                 ),
                 label: Text(
@@ -256,7 +268,7 @@ class HomeScreen extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Icon(
-                                  LucideIcons.clock,
+                                  AppIcons.clock,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onPrimaryContainer,
@@ -304,7 +316,7 @@ class HomeScreen extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Icon(
-                                  LucideIcons.target,
+                                  AppIcons.target,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onPrimaryContainer,
@@ -375,7 +387,7 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                               ),
                               Icon(
-                                LucideIcons.chevronRight,
+                                AppIcons.chevronRight,
                                 color: AppColors.warmAmber,
                                 size: 18,
                               ),
@@ -405,7 +417,7 @@ class HomeScreen extends ConsumerWidget {
                             const SizedBox(height: 12),
                             OutlinedButton.icon(
                               onPressed: () => context.push('/blocklist'),
-                              icon: const Icon(LucideIcons.plus, size: 18),
+                              icon: const Icon(AppIcons.plus, size: 18),
                               label: const Text('Add Item to Block List'),
                             ),
                           ],
@@ -414,10 +426,15 @@ class HomeScreen extends ConsumerWidget {
                     else
                       ListView.separated(
                         shrinkWrap: true,
+                        padding: EdgeInsets.zero,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: blockedItems.take(4).length,
-                        separatorBuilder: (context, index) =>
-                            const Divider(height: 1),
+                        separatorBuilder: (context, index) => Divider(
+                          height: 1,
+                          color: Theme.of(
+                            context,
+                          ).dividerColor.withValues(alpha: 0.3),
+                        ),
                         itemBuilder: (context, index) {
                           final item = blockedItems[index];
                           return Padding(
@@ -427,17 +444,33 @@ class HomeScreen extends ConsumerWidget {
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primaryContainer,
+                                    color: BlocklistIconHelper.getIconColor(
+                                      item,
+                                    ).withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: Icon(
-                                    item.isApp
-                                        ? LucideIcons.layoutGrid
-                                        : LucideIcons.globe,
-
-                                    size: 20,
+                                  child: Builder(
+                                    builder: (context) {
+                                      final assetPath = BlocklistIconHelper.getAssetPath(item);
+                                      if (assetPath != null) {
+                                        return Image.asset(
+                                          assetPath,
+                                          width: 20,
+                                          height: 20,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (context, error, stackTrace) => Icon(
+                                            BlocklistIconHelper.getIcon(item),
+                                            color: BlocklistIconHelper.getIconColor(item),
+                                            size: 20,
+                                          ),
+                                        );
+                                      }
+                                      return Icon(
+                                        BlocklistIconHelper.getIcon(item),
+                                        color: BlocklistIconHelper.getIconColor(item),
+                                        size: 20,
+                                      );
+                                    },
                                   ),
                                 ),
                                 const SizedBox(width: 14),

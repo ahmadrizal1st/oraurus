@@ -24,7 +24,40 @@ class StorageService {
   List<BlockedItem> getBlockedItems() {
     final raw = _prefs.getString(_keyBlockedItems);
     if (raw == null) {
-      return [];
+      return const [
+        BlockedItem(
+          id: '1',
+          name: 'Instagram',
+          packageOrDomain: 'com.instagram.android',
+          isApp: true,
+          isEnabled: true,
+          category: 'Social Media',
+        ),
+        BlockedItem(
+          id: '2',
+          name: 'YouTube',
+          packageOrDomain: 'com.google.android.youtube',
+          isApp: true,
+          isEnabled: true,
+          category: 'Entertainment',
+        ),
+        BlockedItem(
+          id: '3',
+          name: 'TikTok',
+          packageOrDomain: 'com.zhiliaoapp.musically',
+          isApp: true,
+          isEnabled: true,
+          category: 'Social Media',
+        ),
+        BlockedItem(
+          id: '4',
+          name: 'twitter.com',
+          packageOrDomain: 'twitter.com',
+          isApp: false,
+          isEnabled: true,
+          category: 'Websites',
+        ),
+      ];
     }
     try {
       final List list = jsonDecode(raw);
