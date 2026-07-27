@@ -7,7 +7,6 @@ import '../../../core/utils/app_icons.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/pin_dialog.dart';
-import '../../../core/widgets/permission_request_screen.dart';
 import '../../../core/services/blocking_service.dart';
 import '../../profile/data/user_profile_provider.dart';
 import '../data/focus_session_provider.dart';
@@ -401,37 +400,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                 ),
               ),
 
-            // Debug: simulate blocked app detection (web/mock testing)
-            if (isRunning && !session.pomodoroMode)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: GestureDetector(
-                  onTap: () {
-                    final svc = ref.read(blockingServiceProvider);
-                    if (svc is MockBlockingService) {
-                      svc.simulateBlockedApp('com.instagram.android', 'Instagram');
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.warning_amber_rounded, color: Colors.white38, size: 14),
-                        SizedBox(width: 4),
-                        Text(
-                          'Test: Buka Aplikasi Diblokir',
-                          style: TextStyle(color: Colors.white38, fontSize: 11),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            
 
             // Idle Controls
             if (isIdle) ...[
@@ -792,14 +761,6 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                       return;
                     }
                     if (isIdle) {
-                      final svc = ref.read(blockingServiceProvider);
-                      if (svc is NativeBlockingService &&
-                          defaultTargetPlatform == TargetPlatform.android) {
-                        final granted = await showPermissionRequestScreen(
-                          context, svc,
-                        );
-                        if (!granted || !mounted) return;
-                      }
                       if (session.pomodoroMode) {
                         sessionNotifier.startPomodoroSession();
                       } else {

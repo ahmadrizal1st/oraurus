@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import '../domain/focus_session.dart';
@@ -19,10 +18,7 @@ final hapticServiceProvider = Provider<HapticService>((ref) {
 });
 
 final blockingServiceProvider = Provider<BlockingService>((ref) {
-  if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
-    return MockBlockingService();
-  }
-  return NativeBlockingService();
+  return MockBlockingService();
 });
 
 final focusSessionProvider =
